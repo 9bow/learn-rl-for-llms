@@ -37,7 +37,7 @@ references:
 - **기호 검증**: SymPy 등 CAS(Computer Algebra System)로 $f(x) - g(x) = 0$ 여부를 기호적으로 확인
 - **정규화**: LaTeX 표현을 표준 형식으로 변환 후 비교
 
-DeepSeek-R1에서 사용한 검증기는 수치 검증과 기호 검증을 결합하여 False Positive와 False Negative를 최소화했다.
+수치 비교는 허용 오차와 정의역에 민감하다. 기호 검증이 시간 제한을 넘기거나 동치성을 판단하지 못한 경우도 오답과 분리해 기록한다.
 
 ### 수학 보상 설계
 
@@ -58,7 +58,7 @@ DeepSeekMath는 GSM8K·MATH를, DeepSeek-R1 v1은 MATH-500·AIME 등을 보고�
 | DeepSeek-R1 v1 | MATH-500 pass@1 | 97.3% |
 | DeepSeek-R1 v1 | AIME 2024 pass@1 | 79.8% |
 
-이 값은 당시 보고서의 지정 설정이며 현재 모델 순위가 아니다. 다수결·best-of-N·pass@1의 표본 평균도 구분한다.
+이 값은 당시 보고서의 지정 설정이며 현재 모델 순위가 아니다. DeepSeekMath의 51.7%에는 사전학습과 지도 미세조정의 효과도 포함되므로 GRPO만의 개선폭으로 해석하지 않는다. 다수결·best-of-N·pass@1의 표본 평균도 구분한다.
 
 ### 형식 증명 검증
 

@@ -42,7 +42,7 @@ import Mermaid from '../../../components/learning/Mermaid.tsx';
 | $R$ | 보상 함수(Reward Function) | $R(s, a, s')$: 상태 전이에 따른 즉각적인 보상 |
 | $\gamma$ | 할인 인자(Discount Factor) | $\gamma \in [0, 1]$: 미래 보상의 현재 가치 |
 
-MDP의 핵심 가정은 **마르코프 성질(Markov Property)** 입니다. 현재 상태 $s_t$가 미래를 결정하는 데 필요한 모든 정보를 담고 있다는 것입니다. 즉, 과거 상태의 전체 이력을 몰라도 현재 상태만으로 충분합니다:
+MDP의 핵심 가정은 **마르코프 성질(Markov Property)** 입니다. 현재 상태 $s_t$에서 행동 $a_t$를 선택하면 다음 상태의 확률 분포가 정해집니다. 이전 상태와 행동의 이력을 더 알아도 그 분포는 바뀌지 않습니다.
 
 $$P(s_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \ldots) = P(s_{t+1} \mid s_t, a_t)$$
 

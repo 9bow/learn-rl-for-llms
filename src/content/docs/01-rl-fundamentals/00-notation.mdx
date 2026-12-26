@@ -44,7 +44,7 @@ s_t ── π_θ(a_t | s_t) ──▶ a_t ── P(s_{t+1} | s_t, a_t) ──▶
 - $\tau = (s_0, a_0, s_1, a_1, \ldots)$: **궤적(trajectory)**.
 - $\rho_0$ / $\rho$: 초기 상태 분포 / 상태 방문 분포(state visitation distribution). 정책 $\pi$에 의존할 때는 $\rho^\pi$로 씁니다.
 
-> **문헌 차이.** Sutton & Barto 2판은 $R_{t+1}$ (한 스텝 뒤 보상)을 선호하고, Spinning Up 등은 $r_t$를 씁니다. **본 시리즈는 $r_t$** 를 표준으로 합니다.
+> **문헌 차이.** Sutton & Barto 2판은 $R_{t+1}$ (한 스텝 뒤 보상)을 선호하고, Spinning Up 등은 $r_t$를 씁니다. 본 시리즈는 보통 $r_t$를 쓰며, 기초 장의 $R_{t+1}$은 동일한 전이에서 받는 보상을 뜻합니다. 각 수식의 시간 인덱스를 먼저 확인합니다.
 
 <a id="policies"></a>
 ## 정책
@@ -70,7 +70,7 @@ s_t ── π_θ(a_t | s_t) ──▶ a_t ── P(s_{t+1} | s_t, a_t) ──▶
 - $Q^\pi(s, a) = \mathbb{E}_\pi[G_t \mid s_t = s, a_t = a]$: **행동 가치 함수(Q-function)**.
 - $A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s)$: **어드밴티지(advantage)**. 상태 평균 대비 특정 행동의 상대적 이득.
 - $A_t$: 궤적 표본에서 추정된 어드밴티지(예: GAE, 몬테카를로, TD residual).
-- $\hat{A}_i$ (GRPO): 그룹 $G$ 내 $i$번째 응답에 대한 **정규화된 그룹 어드밴티지** — $\hat{A}_i = (R_i - \mathrm{mean}_G(R))/\mathrm{std}_G(R)$.
+- $\hat{A}_i$ (GRPO): 그룹 $G$ 내 $i$번째 응답에 대한 **정규화된 그룹 어드밴티지** — $\hat{A}_i = (R_i - \mathrm{mean}_G(R))/(\mathrm{std}_G(R)+\epsilon_{\mathrm{num}})$.
 
 <a id="policy-gradient"></a>
 ## 정책 기울기
@@ -104,7 +104,7 @@ s_t ── π_θ(a_t | s_t) ──▶ a_t ── P(s_{t+1} | s_t, a_t) ──▶
 
 - $G$: **그룹 크기(group size)** — 한 프롬프트당 샘플링하는 응답 개수.
 - $\hat{A}_i$: 그룹 내 정규화된 어드밴티지(위 참조).
-- $\rho_{i,t}(\theta) = \dfrac{\pi_\theta(y_{i,t}\mid x,y_{i,<t})}{\pi_{\theta_{old}}(y_{i,t}\mid x,y_{i,<t})}$: 응답 $i$의 토큰 $t$에 대한 확률 비율. 원 GRPO는 토큰 수준 비율을 쓴다.
+- $\rho_{i,t}(\theta) = \dfrac{\pi_\theta(y_{i,t}\mid x,y_{i,<t})}{\pi_{\theta_{old}}(y_{i,t}\mid x,y_{i,<t})}$: 응답 $i$의 토큰 $t$에 대한 확률 비율. 원 GRPO는 토큰 수준 비율을 씁니다. GSPO는 응답 전체의 확률 비율에 $1/|y_i|$ 제곱을 적용한 값, 즉 토큰 비율의 기하평균을 씁니다.
 
 <a id="divergences"></a>
 ## 정보량과 발산

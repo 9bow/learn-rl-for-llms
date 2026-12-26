@@ -12,7 +12,7 @@ LLM 분야에서 쓰이는 강화학습 기법을 기초부터 RLHF, DPO, GRPO, 
 
 - 11개 섹션
 - 60개 학습 챕터 + 홈 문서 1개
-- 각 섹션 마지막 장에 복습 퀴즈 수록 (총 134문항)
+- 각 섹션 마지막 장에 복습 퀴즈 수록 (총 140문항)
 - 문서 품질 점검 스크립트 포함
 - Astro 7 + Starlight + React 기반
 - 수식 렌더링을 위한 KaTeX 설정 포함
@@ -53,7 +53,10 @@ pnpm build
 ```bash
 pnpm check:docs
 pnpm verify:scripts
+python3 scripts/verify-content-audit.py
 ```
+
+Python 검사는 전체 장의 구조와 퀴즈 연결, 예제 문법 및 본문의 핵심 수치 계산을 확인합니다.
 
 ## 콘텐츠 품질 기준
 
@@ -68,3 +71,7 @@ pnpm verify:scripts
 - 문서 검증 스크립트: `scripts/`
 - 공통 학습 컴포넌트: `src/components/learning/`
 - 사이트 설정: `astro.config.mjs`
+
+## 내용 검토 기록
+
+[2026-10-05 전체 커리큘럼 감사](docs/content-audit-2026-10-05.md)에 60개 장과 홈페이지, 퀴즈, 공식 자료, 변경·유지 판단과 검증 범위를 기록했습니다. 실제 GPU 학습이나 유료 API 결과를 재현했다고 주장하지 않습니다.

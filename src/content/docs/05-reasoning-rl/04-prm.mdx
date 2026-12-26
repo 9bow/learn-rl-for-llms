@@ -9,9 +9,10 @@ learning_objectives:
   - "단계 점수 집계와 같은 예산의 평가를 설계할 수 있다"
 estimated_minutes: 28
 references:
-  - {"title": "Let's Verify Step by Step", "url": "https://arxiv.org/abs/2305.20050"}
-  - {"title": "Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations", "url": "https://arxiv.org/abs/2312.08935"}
+  - {"title": "Let's Verify Step by Step", "authors": "Lightman, Hunter, Kosaraju, Vineet, Burda, Yura, Edwards, Harri, et al.", "year": 2023, "url": "https://arxiv.org/abs/2305.20050"}
+  - {"title": "Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations", "authors": "Wang, Peiyi, Li, Lei, Shao, Zhihong, Xu, R. X., et al.", "year": 2024, "url": "https://arxiv.org/abs/2312.08935"}
   - {"title": "Process Reward Models That Think", "url": "https://arxiv.org/abs/2504.16828"}
+  - {"title": "Let's reward step by step: Step-Level reward model as the Navigators for Reasoning", "authors": "Ma, Qianli, Zhou, Haotian, Liu, Tingkai, Yuan, Jianbo, et al.", "year": 2023, "url": "https://arxiv.org/abs/2310.10080"}
 ---
 
 ## 결과와 과정 보상
@@ -47,6 +48,12 @@ $$R_{\text{sum}}(x,y)=\sum_{k=1}^{K}r_k(x,y_{1:k})$$
 $$\hat v(y_{1:k})=\frac{\text{정답으로 끝난 후속 완성 수}}{\text{후속 완성 시도 수}}$$
 
 이 값이 낮다고 현재 단계가 논리적으로 틀렸다고 단정할 수 없다. 후속 모델이 어려운 나머지를 풀지 못할 수도 있다. 완성 예산과 표본 오차도 고려한다.
+
+### 예제: 완성 확률과 단계 정확성
+
+접두부 A에서 10번 완성해 7번 정답을 얻으면 MC 점수는 0.7이다. 접두부 B에서 10번 중 2번 정답이면 0.2다. 이 비교는 같은 완성 정책·온도·예산에서만 의미 있다. A가 논리적으로 틀린 단계를 포함해도 모델이 이후 수정했다면 높은 점수를 받을 수 있다.
+
+ORM과 PRM을 결합할 때 최종 정답 검사와 과정 점수를 따로 저장한다. 합·최솟값·곱 등 집계는 목적에 따라 달라지며, 과정 보상의 합은 여러 집계 방식 중 하나다. 검증 데이터에는 정답이지만 잘못된 풀이와 오답이지만 올바른 접두부를 함께 포함한다.
 
 ## ThinkPRM과 생성적 검증
 

@@ -10,9 +10,12 @@ learning_objectives:
 estimated_minutes: 20
 references:
   - {"title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models", "url": "https://arxiv.org/abs/2402.03300"}
-  - {"title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning", "url": "https://arxiv.org/abs/2501.12948"}
-  - {"title": "Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs", "url": "https://arxiv.org/abs/2506.14245"}
+  - {"title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning", "authors": "DeepSeek-AI, Guo, Daya, Yang, Dejian, Zhang, Haowei, et al.", "year": 2025, "url": "https://arxiv.org/abs/2501.12948"}
+  - {"title": "Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs", "authors": "Wen, Xumeng, Liu, Zihan, Zheng, Shun, Ye, Shengyu, et al.", "year": 2025, "url": "https://arxiv.org/abs/2506.14245"}
+  - {"title": "Open Problems and Fundamental Limitations of Reinforcement Learning from Human Feedback", "authors": "Casper, Stephen, Davies, Xander, Shi, Claudia, Gilbert, Thomas Krendl, et al.", "year": 2023, "url": "https://arxiv.org/abs/2307.15217"}
 ---
+
+import Mermaid from '../../../components/learning/Mermaid.tsx';
 
 ## 검증 가능한 보상
 
@@ -38,6 +41,17 @@ RLVR(Reinforcement Learning with Verifiable Rewards)은 정답 비교·테스트
 ```
 
 GRPO·PPO 등의 알고리즘은 보상 출처와 별개다. GRPO를 사용했다고 자동으로 RLVR이 되는 것도 아니다.
+
+<Mermaid chart={`graph LR
+    subgraph "RLHF"
+        H1["인간 선호 수집"] --> H2["보상 모델 훈련"]
+        H2 --> H3["PPO 최적화"]
+    end
+    subgraph "RLVR"
+        V1["검증 가능한 문제"] --> V2["자동 검증기\n(정답 비교)"]
+        V2 --> V3["정책 최적화"]
+    end
+`} caption="PPO 기반 RLHF와 규칙 기반 RLVR에서 보상을 얻는 과정" client:load />
 
 ## 보상 해킹은 여전히 가능하다
 

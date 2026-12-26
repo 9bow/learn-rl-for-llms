@@ -12,6 +12,9 @@ references:
   - {"title": "NVIDIA AceMath-RL-Nemotron-7B model card", "url": "https://huggingface.co/nvidia/AceMath-RL-Nemotron-7B"}
   - {"title": "DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning", "url": "https://arxiv.org/abs/2511.22570"}
   - {"title": "International Mathematical Olympiad — About IMO", "url": "https://www.imo-official.org/about.aspx"}
+  - {"title": "AceMath: Advancing Frontier Math Reasoning with Post-Training and Reward Modeling", "url": "https://arxiv.org/abs/2412.15084"}
+  - {"title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models", "url": "https://arxiv.org/abs/2402.03300"}
+  - {"title": "Let's Verify Step by Step", "url": "https://arxiv.org/abs/2305.20050"}
 ---
 
 ## 무엇을 순수 RL이라고 부르는가
@@ -19,6 +22,8 @@ references:
 추가 후학습 단계를 RL만으로 수행했다는 설명과, 모델의 전체 학습 이력에 SFT·증류가 없었다는 주장은 다르다. 정답 보상이 규칙 기반인지 학습된 검증기인지도 따로 구분해야 한다.
 
 수치 정답은 답 파싱·단위·정의역을 정한 후 비교할 수 있다. 자연어 수학 증명은 같은 방식으로 자동 검증되지 않는다.
+
+NVIDIA의 [AceMath](https://arxiv.org/abs/2412.15084)는 풀이를 생성하는 모델과 후보를 평가하는 보상 모델을 함께 연구했다. [후속 AceMath-RL 실험](https://research.nvidia.com/labs/adlr/acemath_rl/)을 읽을 때는 생성 정책의 학습과 후보 선택에 사용하는 검증기를 구분한다.
 
 ## AceMath-RL-Nemotron-7B
 
@@ -34,6 +39,12 @@ references:
 `AVG@64`는 여러 생성의 평균 정답률 추정이다. 64개 중 하나만 맞아도 성공하는 `pass@64`나 다수결 점수와 다르다. LiveCodeBench 결과도 모델 카드의 문제 기간·생성 조건을 함께 기록해야 한다.
 
 수학 중심 추가 RL 후 코딩 평가도 향상된 사례지만, 모든 도메인으로의 전이나 "작은 모델이 항상 큰 모델을 이긴다"는 법칙은 아니다. 현재의 최상위 모델 순위를 나타내는 표도 아니다.
+
+`pass@1`은 한 후보의 성공률이고 `rm@8`은 8개 후보 중 보상 모델이 선택한 답의 성공률이다. 후보 생성 비용과 보상 모델 평가 비용이 다르므로 둘을 직접 비교해 정책 자체의 개선폭으로 읽으면 안 된다. 기반 모델과 샘플링 예산을 맞춰 비교한다.
+
+## 후보 선택의 사고 실험
+
+8개 풀이 중 하나만 정답이고 검증기가 그 답을 고르면 rm@8은 성공이다. 그러나 후보를 하나만 생성했을 때의 pass@1은 같은 사건이 아니다. 검증기가 우연히 맞는 답의 틀린 풀이를 고를 수도 있으므로, 최종 답 정확도와 과정의 정당성도 따로 분석한다. 후보 생성기와 검증기를 바꾸는 실험은 각각 구분한다.
 
 ## DeepSeekMath-V2: 자연어 증명 검증
 
@@ -53,3 +64,16 @@ references:
 | 주의점 | 전체 이력을 SFT 없는 훈련으로 오인 | LLM 검증을 형식 증명으로 오인 |
 
 보상 출처, 초기 체크포인트, 훈련 데이터, 평가 연산을 분리해 기록해야 서로 다른 연구를 공정하게 비교할 수 있다.
+
+## 코드 강화학습으로 연결하기
+
+최종 테스트만 통과하는 코드는 모든 입력에서 맞는다는 보장이 없다. 코드 과정 보상도 테스트와 정적 분석의 조건을 명시해야 한다. 학습에 쓰지 않은 테스트, 실행 시간 제한, 입출력 스키마와 독립 검증을 유지한다.
+
+수학·코드 실험을 비교할 때 모델 크기만 맞추지 말고 풀이 후보 수, 실행·검증 호출 수, 총 토큰, 성공 지표를 기록한다. 검증 비용을 생략하면 더 좋은 선택기가 더 좋은 정책으로 보이는 오류가 생긴다.
+
+| 접근 | 보상 근거 | 중요한 실패 가능성 |
+| --- | --- | --- |
+| 수치 정답 RLVR | 추출한 답과 정답 비교 | 파서 허점·우연히 맞는 답 |
+| 코드 실행 RLVR | 테스트 통과 | 불완전한 테스트·환경 악용 |
+| 학습된 풀이 검증기 | 추론 과정·증명 평가 | 검증 모델의 오판·표현 편향 |
+| 형식 증명 | 지정 정리의 커널 검증 | 잘못된 정리 명세·허용 공리 |

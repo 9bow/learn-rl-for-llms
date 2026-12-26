@@ -12,6 +12,7 @@ references:
   - {"title": "Aligning Large Multimodal Models with Factually Augmented RLHF", "url": "https://arxiv.org/abs/2309.14525"}
   - {"title": "RLHF-V: Towards Trustworthy MLLMs via Behavior Alignment from Fine-grained Correctional Human Feedback", "url": "https://arxiv.org/abs/2312.00849"}
   - {"title": "Generative RLHF-V: Learning Principles from Multi-modal Human Preference", "url": "https://arxiv.org/abs/2505.18531"}
+  - {"title": "Training language models to follow instructions with human feedback", "url": "https://arxiv.org/abs/2203.02155"}
 ---
 
 ## 이미지에 근거한 선호
@@ -37,7 +38,7 @@ references:
 
 위 예시는 설명용이다. 논문의 dense DPO는 이런 세밀한 교정 신호를 이용한다. 이 장의 DDPO는 dense direct preference optimization이며, 확산 모델 장의 denoising diffusion policy optimization과 다른 약자다.
 
-PRM처럼 매 토큰의 정답 레이블을 부여하는 방식과도 구분한다. 올바른 부분의 맥락을 유지하면서 교정 구간의 선호를 반영한다.
+추론 단계별로 점수를 받는 PRM과도 구분한다. 올바른 부분의 맥락을 유지하면서 교정 구간의 선호를 반영한다.
 
 ## Generative RLHF-V
 
@@ -54,3 +55,11 @@ PRM처럼 매 토큰의 정답 레이블을 부여하는 방식과도 구분한�
 | Generative RLHF-V | 생성적 RM과 그룹 비교 | 판정 오류·후보 수·생성 비용 |
 
 MMHal-Bench 점수, 환각 비율, VQA 정확도는 같은 지표가 아니다. 이미지·질문 분할, 판정자, 비교 모델, 후보 수를 고정한다. 학습된 보상 모델의 점수 상승과 독립 평가의 향상을 구분한다.
+
+## 작은 비교 실험
+
+같은 이미지에서 맞는 답, 하나의 객체를 꾸며낸 답, 사실은 맞지만 장황한 답을 만든다. 보상 모델이 정확성과 길이를 구분하는지 검사한다. 평가에는 학습에 쓰지 않은 사진과 독립적인 평가자를 사용한다.
+
+## 교정 예시
+
+사진에 빨간 자동차 한 대가 있는데 응답이 "빨간 자동차 두 대"라면 개수만 교정한 쌍과 전체 문장을 다시 쓴 쌍을 따로 만든다. 보상 모델이 개수 오류를 구분하는지, 문체가 바뀌었다는 이유만으로 수정본을 선호하는지 검사한다. 이미지 없이 같은 판단을 한다면 언어적 편향이 보상에 섞였을 수 있다.

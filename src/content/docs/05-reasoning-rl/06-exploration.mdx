@@ -9,8 +9,8 @@ learning_objectives:
   - "내재적 보상, 엔트로피, 온도, 동적 샘플링의 차이를 이해한다"
 estimated_minutes: 22
 references:
-  - {"title": "Navigate the Unknown: Enhancing LLM Reasoning with Intrinsic Motivation Guided Exploration", "url": "https://arxiv.org/abs/2505.17621"}
-  - {"title": "Count Counts: Motivating Exploration in LLM Reasoning with Count-based Intrinsic Rewards", "url": "https://arxiv.org/abs/2510.16614"}
+  - {"title": "Navigate the Unknown: Enhancing LLM Reasoning with Intrinsic Motivation Guided Exploration", "authors": "Gao, Jingtong, Pan, Ling, Wang, Yejing, Zhong, Rui, et al.", "year": 2025, "url": "https://arxiv.org/abs/2505.17621"}
+  - {"title": "Count Counts: Motivating Exploration in LLM Reasoning with Count-based Intrinsic Rewards", "authors": "Zhang, Xuan, Li, Ruixiao, Zhou, Zhijian, Li, Long, et al.", "year": 2025, "url": "https://arxiv.org/abs/2510.16614"}
   - {"title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale", "url": "https://arxiv.org/abs/2503.14476"}
 ---
 
@@ -19,6 +19,14 @@ references:
 한 프롬프트의 응답이 모두 오답이면, 그룹 평균을 뺀 정확성 advantage는 모두 0이다. 같은 오류를 반복하는 모델에는 새로운 풀이를 발견할 탐색이 필요하다. 그러나 새로운 출력이라는 이유만으로 보상을 주면 의미 없는 응답도 강화할 수 있다.
 
 내재적 보상은 정답 여부 외에 새로움이나 불확실성을 학습 신호로 사용한다. 외재적 정답 보상과 내재적 보상을 분리해 기록하고, 실제 정확도·생성 길이·응답 다양성을 함께 평가한다.
+
+## 외재적 보상과 내재적 보상
+
+교육용 일반 형태는 다음과 같다. 이는 특정 논문의 정확한 목적식이 아니다.
+
+$$r_{\text{total}}=r_{\text{task}}+\alpha r_{\text{intrinsic}}.$$
+
+> **직관.** 정답·테스트 통과 보상에 새 궤적을 시도하는 보너스를 더한다. $\alpha$가 지나치게 크면 정답보다 낯선 표현만 만드는 보상 해킹이 생길 수 있다.
 
 ## IMAGINE: 궤적을 고려한 탐색
 
@@ -42,6 +50,10 @@ $$r_{\text{novelty}}(z)=\frac{1}{\sqrt{N(z)+1}}$$
 
 DAPO의 동적 샘플링은 동점 그룹을 다른 프롬프트로 교체한다. 온도를 자동 조절하는 알고리즘은 아니다. 보상 다양성이 없는 그룹의 비율과 재샘플링 비용을 별도로 기록한다.
 
+## 동점 그룹과 유효 그룹
+
+보상 `[0, 0, 0, 0]`은 중심화한 값이 모두 0이다. `[1, 0, 0, 0]`에서는 평균 0.25를 빼면 `[0.75, -0.25, -0.25, -0.25]`가 된다. 내재적 보너스를 더해 그룹을 다르게 만들어도 외부 정답이 늘었다는 뜻은 아니다. 정확성 보상과 탐색 보상을 따로 기록해야 이 차이를 확인할 수 있다.
+
 ## 비교 실험
 
 | 장치 | 바꾸는 대상 | 함께 측정할 항목 |
@@ -52,3 +64,5 @@ DAPO의 동적 샘플링은 동점 그룹을 다른 프롬프트로 교체한다
 | 동적 샘플링 | 유효 프롬프트 구성 | 동점 그룹 비율, 생성 비용 |
 
 같은 문제와 생성 토큰 예산에서 비교한다. 추론 문구가 다양해졌다는 관찰과 새로운 정답 풀이를 찾았다는 결과를 구분한다.
+
+탐색 보너스와 독립된 검증기를 사용합니다. 학습 후 보너스를 줄이거나 제거해도 성능이 유지되는지 확인하세요.

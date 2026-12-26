@@ -1,6 +1,6 @@
 ---
 title: "RLHF 프레임워크 비교"
-description: "2026년 10월 기준 OpenRLHF, verl, TRL, ROLL의 공식 구조와 현재 API 경계를 비교합니다."
+description: "OpenRLHF, verl, TRL, ROLL의 구조를 비교하고 버전을 바꿀 때 보상 계산과 롤아웃에서 확인할 항목을 살펴봅니다."
 sidebar:
   order: 1
 learning_objectives:
@@ -11,29 +11,40 @@ estimated_minutes: 30
 references:
   - {"title": "OpenRLHF: An Easy-to-use, Scalable and High-performance RLHF Framework", "url": "https://arxiv.org/abs/2405.11143"}
   - {"title": "OpenRLHF official repository", "url": "https://github.com/OpenRLHF/OpenRLHF"}
+  - {"title": "OpenRLHF v0.12.0 release", "url": "https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0"}
   - {"title": "verl v0.9.1 release", "url": "https://github.com/verl-project/verl/releases/tag/v0.9.1"}
+  - {"title": "verl v0.10.0 release", "url": "https://github.com/verl-project/verl/releases/tag/v0.10.0"}
   - {"title": "TRL v1.13.0 release", "url": "https://github.com/huggingface/trl/releases/tag/v1.13.0"}
   - {"title": "TRL v1.14.0 release", "url": "https://github.com/huggingface/trl/releases/tag/v1.14.0"}
+  - {"title": "TRL v1.20.0 release", "url": "https://github.com/huggingface/trl/releases/tag/v1.20.0"}
   - {"title": "TRL GRPO Trainer", "url": "https://huggingface.co/docs/trl/grpo_trainer"}
   - {"title": "ROLL official repository", "url": "https://github.com/alibaba/ROLL"}
   - {"title": "Reinforcement Learning Optimization for Large-Scale Learning: An Efficient and User-Friendly Scaling Library", "url": "https://arxiv.org/abs/2506.06122"}
+  - {"title": "verl official repository", "url": "https://github.com/verl-project/verl"}
+  - {"title": "TRL: Transformer Reinforcement Learning", "url": "https://github.com/huggingface/trl"}
 ---
 
 ## 프레임워크와 알고리즘의 구분
 
 프레임워크는 정책·롤아웃·보상·분산 학습을 조율한다. PPO·GRPO·DPO는 그 안에서 구현하는 알고리즘이다. 같은 이름의 알고리즘도 보상 정규화·토큰 집계·비동기 보정이 다를 수 있다.
 
-이 장의 현재 지원 범위는 2026년 10월 23일 공식 저장소·릴리스 기준이다. 실제 재현에는 릴리스와 모델·추론 엔진·CUDA·PyTorch 조합을 함께 고정해야 한다.
+아래 예제는 2026년 10월 23일에 확인한 구성을 기준으로 한다. 12월 26일에 공식 릴리스를 다시 확인한 결과, 같은 실험을 새 버전에서 반복하려면 다음 항목도 점검해야 한다.
+
+| 릴리스 | 바뀐 동작 | 재현 실험에서 확인할 점 |
+|---|---|---|
+| [OpenRLHF v0.12.0](https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0) | `group_norm`에서 그룹 내 보상이 모두 같으면 어드밴티지가 정확히 0이 되도록 수정했다. | 같은 보상 네 개를 넣고 네 어드밴티지가 모두 0인지 확인한다. |
+| [verl v0.10.0](https://github.com/verl-project/verl/releases/tag/v0.10.0) | 학습기에서 롤아웃에 쓸 가중치를 양자화해 전달하는 경로를 확장했다. | 학습과 생성에 쓴 정밀도를 각각 기록하고 같은 입력에서 토큰 로그 확률의 차이를 측정한다. |
+| [TRL v1.20.0](https://github.com/huggingface/trl/releases/tag/v1.20.0) | vLLM 0.35 계열을 지원하고 가중치 동기화 방식을 변경했다. | 가중치 갱신 직후 생성 워커가 새 정책 버전으로 응답하는지 확인한다. |
 
 ## OpenRLHF
 
-[OpenRLHF](https://github.com/OpenRLHF/OpenRLHF)는 Ray로 작업을 조율하고 vLLM 롤아웃과 DeepSpeed 학습을 통합한다. 원 프레임워크 논문은 `arXiv:2405.11143`이며, `2501.03262`는 REINFORCE++ 논문이다.
+[OpenRLHF](https://github.com/OpenRLHF/OpenRLHF)는 Ray로 작업을 워커와 연산 자원에 배치하고 vLLM 롤아웃과 DeepSpeed 학습을 통합한다. 원 프레임워크 논문은 `arXiv:2405.11143`이며, `2501.03262`는 REINFORCE++ 논문이다.
 
 현재 저장소는 단일 턴·멀티턴 실행기를 공유하는 agent 기반 구조를 설명한다. PPO, REINFORCE++, GRPO, RLOO 등의 advantage 계산을 실행 모드와 분리한다. VLM 지원은 알고리즘 이름이 아니라 모델·입력 지원 기능이다.
 
 2026년 4월의 0.10 발표는 이미지 입력과 환경 피드백을 포함하는 멀티턴 VLM RL을 추가한다. 9월 발표는 critic 없이 프롬프트당 한 롤아웃을 사용하는 비동기 FlashREINFORCE 구성과 예제를 제시한다. 어느 방법이든 전체 학습 조건을 보지 않고 "항상 가장 효율적"이라고 판단하지 않는다.
 
-현재 예제의 구성 키는 `--algo.advantage.estimator`, `--train.async_enable`, `--train.agent_func_path`처럼 분리되어 있다. 과거의 짧은 플래그 예제를 현재 버전과 혼합하지 않는다. 역할별 GPU 분리는 가능한 배치이며 모든 구성이 독립 GPU 그룹을 요구하지는 않는다.
+10월에 확인한 예제의 구성 키는 `--algo.advantage.estimator`, `--train.async_enable`, `--train.agent_func_path`처럼 분리되어 있다. 과거의 짧은 플래그 예제를 현재 버전과 혼합하지 않는다. 역할별 GPU 분리는 가능한 배치이며 모든 구성이 독립 GPU 그룹을 요구하지는 않는다.
 
 ## verl과 HybridFlow
 
@@ -43,13 +54,24 @@ references:
 
 실제로 사용할 알고리즘·모델의 공식 예제를 먼저 선택한다. FSDP·Megatron 백엔드, VLM·도구 입력 지원, vLLM·SGLang 버전은 예제와 릴리스의 조합을 따른다. 과거 표의 "VLM 제한적"이라는 고정 평가로 현재 지원을 판단할 수 없다.
 
+[verl 문서](https://verl.readthedocs.io/)와 [별도 레시피 저장소](https://github.com/verl-project/verl-recipe)에서 선택한 버전에 맞는 실행 경로를 확인한다.
+
 ## TRL
 
 [TRL](https://github.com/huggingface/trl)은 Hugging Face 모델·데이터·Accelerate와 결합한 트레이너를 제공한다. 현재 주 트레이너에는 SFT, DPO, GRPO, KTO, Reward, RLOO, Distillation 등이 있다.
 
 [v1.13.0](https://github.com/huggingface/trl/releases/tag/v1.13.0)은 PPO와 value-head 코드·문서·예제의 제거를 명시한다. [PR #7020](https://github.com/huggingface/trl/pull/7020)이 이 변경이며, 루트 `from trl import PPOTrainer`는 이미 v1.10에서 실험 경로로 이동했다. [v1.14.0](https://github.com/huggingface/trl/releases/tag/v1.14.0)은 실험용 PRM·BCO·GSPO-token 등의 제거를 별도로 명시한다. 현재 확인한 v1.16.0에도 PPO 구현은 없으며, [해당 태그의 루트 export](https://github.com/huggingface/trl/blob/v1.16.0/trl/__init__.py)에도 PPOTrainer가 없다. 검색된 과거 문서만으로 현재 API가 남아 있다고 판단하지 않는다.
 
-GRPO는 현재 기본 손실 `dapo`와 기본 `beta=0.0`을 사용한다. 원 논문의 목적식을 재현하려면 손실 집계·보상 스케일링·KL·클리핑을 명시한다. 실험용 비동기 트레이너의 안정성 계약도 주 트레이너와 구분한다.
+2026년 10월 23일 확인한 [TRL GRPO 문서](https://huggingface.co/docs/trl/grpo_trainer)의 기본 손실은 `dapo`, 기본 KL 계수는 `beta=0.0`이었다. 재현 실험에서는 설치한 버전의 [GRPOConfig](https://github.com/huggingface/trl/blob/main/trl/trainer/grpo_config.py)를 열어 다음 설정을 각각 확인한다.
+
+| 예시 설정 | 바뀌는 부분 |
+|-----------|-------------|
+| `loss_type="dapo"` | 배치의 유효 토큰 전체를 기준으로 손실 집계 |
+| `scale_rewards="group"` | 같은 프롬프트의 응답 그룹 안에서 보상 표준편차로 나눔 |
+| `scale_rewards="none"` | 그룹 평균은 빼되 표준편차로 나누지 않음 |
+| `beta=0.0` | 참조 정책에 대한 KL 페널티를 적용하지 않음 |
+
+예를 들어 `loss_type="dapo"`를 유지하고 `scale_rewards`만 `"group"`에서 `"none"`으로 바꾸면 손실의 분모는 그대로이고 보상 정규화만 달라진다. [Dr. GRPO 구성 예시](../../05-reasoning-rl/03-dapo-drgrpo/)처럼 손실 집계와 보상 스케일링을 따로 지정한다. 클리핑과 중요도 비율의 단위, 실험용 비동기 트레이너의 지원 범위도 버전별로 확인한다.
 
 VLM이나 도구 사용은 입력 형식·채팅 템플릿·모델 지원 조건을 따른다. 동일한 코드가 모든 모델과 수백 GPU에서 그대로 작동한다고 가정하지 않는다.
 
@@ -69,3 +91,15 @@ VLM이나 도구 사용은 입력 형식·채팅 템플릿·모델 지원 조건
 | ROLL | 제어기·worker·롤아웃 조율 | 학습 파이프라인·자원 매핑 |
 
 모델 크기만으로 도구를 결정하지 않는다. 필요한 알고리즘과 지원 모델의 작은 실행을 먼저 확인한다. 이후 같은 토큰 예산에서 처리량·메모리·정확도·실패 복구를 비교한다.
+
+## 재현 실습
+
+비동기 롤아웃은 GPU 유휴 시간을 줄일 수 있으나, 샘플을 만든 정책과 학습 중인 정책이 달라진다. OpenRLHF의 비동기 큐 크기와 부분 롤아웃은 정책 최신성 저하를 늘릴 수 있다. 정책 버전, 큐 대기 시간, 중요도 보정, KL과 독립 평가를 함께 관찰한다. 하나의 에피소드에서 다음 행동은 해당 환경 응답을 받은 뒤 선택해야 한다.
+
+1. 버전·커밋, CUDA, PyTorch, 생성 엔진과 채팅 템플릿을 고정한다.
+2. 모델 체크포인트, 데이터 해시, 검증기, 손실·보상 설정을 저장한다.
+3. 적은 프롬프트로 마스크·종료 토큰·로그 확률·보상 범위를 점검한다.
+4. 생성 처리량뿐 아니라 유효 학습 토큰, 최대 메모리, 큐 지연, 독립 평가를 비교한다.
+5. 비동기나 분산 최적화는 수렴을 확인한 기준 설정과 동일 예산에서 비교한다.
+
+[ROLL 문서](https://alibaba.github.io/ROLL/) 등에서 사용할 릴리스의 예제를 선택하고 실행한 구성 파일을 결과와 함께 보관한다.

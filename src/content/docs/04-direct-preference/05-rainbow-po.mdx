@@ -9,9 +9,11 @@ learning_objectives:
   - "논문과 현재 라이브러리 구현의 지원 범위를 따로 확인한다"
 estimated_minutes: 25
 references:
-  - {"title": "RainbowPO: A Unified Framework for Combining Improvements in Preference Optimization", "url": "https://arxiv.org/abs/2410.04203"}
+  - {"title": "RainbowPO: A Unified Framework for Combining Improvements in Preference Optimization", "authors": "Zhao, Hanyang, Winata, Genta Indra, Das, Anirban, Zhang, Shi-Xiong, et al.", "year": 2025, "url": "https://arxiv.org/abs/2410.04203"}
   - {"title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model", "url": "https://arxiv.org/abs/2305.18290"}
   - {"title": "TRL v1.14.0 release", "url": "https://github.com/huggingface/trl/releases/tag/v1.14.0"}
+  - {"title": "A Comprehensive Survey of Direct Preference Optimization: Datasets, Theories, Variants, and Applications", "authors": "Xiao, Wenyi, Wang, Zechuan, Gan, Leilei, Zhao, Shuai, et al.", "year": 2025, "url": "https://arxiv.org/abs/2410.15595"}
+  - {"title": "From r to Q^*: Your Language Model is Secretly a Q-Function", "authors": "Rafailov, Rafael, Hejna, Joey, Park, Ryan, Finn, Chelsea", "year": 2024, "url": "https://arxiv.org/abs/2404.12358"}
 ---
 
 ## 알고리즘 이름보다 구성 요소
@@ -38,13 +40,21 @@ references:
 
 DPO·IPO·ORPO·SimPO는 주로 선호 쌍을 사용하고, KTO는 개별 응답의 좋음·나쁨 레이블을 사용한다. 피드백 형식과 새 데이터를 생성하는지 여부는 다른 축이다.
 
-RLVR이나 DAPO는 온라인 정책 최적화에 속한다. 직접 선호 최적화의 변형 목록에 이름만 섞어 넣지 않는다. 같은 시스템에서 결합할 수 있다는 점과 같은 알고리즘 계열이라는 점은 다르다.
+RLVR은 검증기로 보상을 계산하는 학습 설정이고 DAPO는 온라인 정책 그래디언트 방법입니다. 한 시스템에서 둘을 결합할 수 있습니다. 직접 선호 최적화의 변형을 비교할 때도 데이터 수집 방식과 목적식을 구분하세요.
 
 ## 구현 지원과 논문 기여
 
 논문이 남아 있어도 라이브러리 구현은 제거될 수 있다. [TRL v1.14.0](https://github.com/huggingface/trl/releases/tag/v1.14.0)은 실험용 BCO·PRM·GSPO-token 등의 제거를 명시한다. 이름이 문헌 목록에 있다는 이유로 현재 트레이너를 import할 수 있다고 가정하지 않는다.
 
 현재 구현을 고를 때는 설치한 릴리스, 데이터 형식, 지원 손실, 참조 모델 처리 방식을 확인한다. 다른 라이브러리의 같은 이름도 실제 목적식과 기본값을 비교한다.
+
+새 변형을 읽을 때는 다음 순서로 원식을 대조한다.
+
+1. 선호 응답과 비선호 응답의 로그 확률을 어떤 함수로 변환하는가?
+2. 참조 로그 확률과 길이 정규화가 어디에 들어가는가?
+3. 선호 쌍 전체와 선호 응답 자체에 어떤 그래디언트를 주는가?
+4. 추가 항의 효과를 같은 기반 모델·데이터·학습 예산에서 분리했는가?
+5. 평가자, 길이 제어, 샘플링 조건이 비교 방법마다 같은가?
 
 ## 선택과 실험
 
@@ -60,3 +70,7 @@ RLVR이나 DAPO는 온라인 정책 최적화에 속한다. 직접 선호 최적
 ## 비교 실습
 
 선호하는 답이 대부분 더 짧은 자료를 가정하자. 길이 정규화 유무만 바꿔 두 모델을 학습하고, 평가에서는 선호 답이 짧은 쌍과 긴 쌍을 나누어 승률을 기록한다. 한쪽에서만 승률이 올랐다면 전체 승률만으로 답변 품질이 개선됐다고 판단하기 어렵다.
+
+## 작은 절제 실험 계획
+
+같은 선호 쌍 1,000개와 기반 체크포인트를 고정하고, DPO·길이 평균만 바꾼 설정·마진만 바꾼 설정·두 요소를 결합한 설정을 비교한다. 이것은 실험 설계 예시이며 측정된 결과가 아니다. 각 설정의 검증 마진, 선호 응답 로그 확률, 생성 길이, 독립 선호를 기록하면 한 요소의 효과와 결합 효과를 구분할 수 있다.
