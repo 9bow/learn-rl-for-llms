@@ -17,7 +17,7 @@
     "@astrojs/starlight": "^0.43.4",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^7.5.3",
-    "katex": "^0.16.45",
+    "katex": "^0.19.2",
     "mermaid": "^11.17.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
@@ -33,6 +33,8 @@
   },
   "pnpm": {
     "overrides": {
+      "katex": "^0.19.2",
+      "postcss-selector-parser": "^6.1.6",
       "css-what": "^8.1.0",
       "domutils": "^4.1.2",
       "@astrojs/mdx": "~8.1.0",
@@ -41,7 +43,7 @@
       "es-toolkit": "^1.53.1",
       "parse5": "^8.1.1",
       "picomatch": ">=4.0.4",
-      "smol-toml": ">=1.6.1",
+      "smol-toml": "^1.9.1",
       "sharp": "^0.35.6"
     }
   }
