@@ -40,6 +40,29 @@
   line-height: 1.6;
 }
 
+.sl-markdown-content .katex-display {
+  overflow: auto hidden;
+}
+
+.sl-markdown-content :is(p, li) > .katex {
+  display: inline-block;
+  max-width: 100%;
+  padding-inline: 0.15em;
+  overflow: auto hidden;
+  vertical-align: middle;
+}
+
+.mermaid-chart {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+}
+
+.mermaid-chart > svg {
+  flex-shrink: 0;
+  max-width: none;
+}
+
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;

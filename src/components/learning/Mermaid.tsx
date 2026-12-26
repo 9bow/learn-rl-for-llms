@@ -1,4 +1,6 @@
+import type { Mounted } from '@mermaid-js/mermaid-base';
 import { useEffect, useRef, useState } from 'react';
+import { createFlowchartRenderer } from './flowchart.mjs';
 
 interface MermaidProps {
   chart: string;
@@ -7,42 +9,32 @@ interface MermaidProps {
 
 export default function Mermaid({ chart, caption }: MermaidProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [svg, setSvg] = useState<string>('');
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
     let cancelled = false;
+    let diagram: Mounted | undefined;
 
     async function render() {
       try {
-        const mermaid = (await import('mermaid')).default;
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: 'dark',
-          themeVariables: {
-            primaryColor: '#4f46e5',
-            primaryTextColor: '#e2e8f0',
-            primaryBorderColor: '#6366f1',
-            lineColor: '#94a3b8',
-            secondaryColor: '#1e293b',
-            tertiaryColor: '#0f172a',
-            fontFamily: 'var(--sl-font)',
-          },
-        });
+        const mermaid = await createFlowchartRenderer();
+        if (cancelled || !containerRef.current) return;
         const id = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
-        const { svg: renderedSvg } = await mermaid.render(id, chart.trim());
-        if (!cancelled) {
-          setSvg(renderedSvg);
-        }
+        diagram = mermaid.mount(containerRef.current, chart.trim(), { id, availableWidth: true });
+        await diagram.ready;
       } catch (e) {
         if (!cancelled) {
+          diagram?.destroy();
           setError(String(e));
         }
       }
     }
 
     render();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      diagram?.destroy();
+    };
   }, [chart]);
 
   if (error) {
@@ -55,11 +47,7 @@ export default function Mermaid({ chart, caption }: MermaidProps) {
 
   return (
     <figure style={{ margin: '1.5rem 0', textAlign: 'center' }}>
-      <div
-        ref={containerRef}
-        dangerouslySetInnerHTML={{ __html: svg }}
-        style={{ display: 'flex', justifyContent: 'center', overflow: 'auto' }}
-      />
+      <div ref={containerRef} className="mermaid-chart" />
       {caption && (
         <figcaption style={{ color: 'var(--sl-color-gray-3)', fontSize: '0.875rem', marginTop: '0.5rem', fontStyle: 'italic' }}>
           {caption}

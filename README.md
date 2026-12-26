@@ -48,6 +48,8 @@ pnpm preview
 pnpm build
 ```
 
+빌드는 압축 전 크기가 500 kB를 넘는 JavaScript 파일이 있는지 검사하고, 생성된 HTML에 담긴 모든 Mermaid 도표를 다시 렌더링합니다. 현재 수업에는 흐름도(`graph`, `flowchart`)만 사용합니다. 다른 종류의 도표를 추가할 때는 해당 플러그인을 설치하고 `src/components/learning/flowchart.mjs`에 등록하세요.
+
 문서 품질 점검 스크립트는 `scripts/manifests/tier-a-paths.txt`에 등록된 Tier A 문서의 참고문헌, 표기, 직관 설명과 SVG 예산을 추가로 확인합니다.
 
 ```bash
