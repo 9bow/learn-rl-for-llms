@@ -27,6 +27,8 @@ references:
     url: "https://arxiv.org/abs/2210.10760"
 ---
 
+import Quiz from '../../../components/learning/Quiz';
+
 ## 보상 설계의 중요성
 
 강화학습에서 에이전트는 주어진 보상 함수를 최대화하도록 학습합니다. 보상이 잘 설계되면 에이전트는 원하는 행동을 학습하지만, 보상이 부정확하거나 불완전하면 에이전트는 의도치 않은 방식으로 보상을 극대화하려 합니다. 이는 LLM 정렬에서도 가장 핵심적인 도전 중 하나입니다.
@@ -93,3 +95,5 @@ DeepMind가 정리한 사례 중 가장 유명한 것은 CoastRunners 게임에�
 4. **Constitutional AI와 원칙 기반 접근**: Anthropic의 Constitutional AI는 자연어 원칙을 통해 보상 명세를 더 풍부하고 견고하게 만들려는 시도입니다.
 
 보상 설계의 어려움은 단순한 기술 문제가 아닌, 인간의 가치와 의도를 AI가 이해하게 만드는 철학적 문제이기도 합니다. 이는 LLM 시대의 강화학습이 다루어야 할 가장 근본적인 도전입니다.
+
+<Quiz client:visible section="01-rl-fundamentals" />

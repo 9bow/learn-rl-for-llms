@@ -16,21 +16,23 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 ## 커리큘럼 개요
 
 <CardGrid>
-  <LinkCard title="01. 강화학습 기초 (~2.5시간)" href="/learn-rl-for-llms/01-rl-fundamentals/01-what-is-rl/" description="MDP, 정책, 가치 함수, PPO와 보상 설계." />
-  <LinkCard title="02. LLM 후학습과 RL의 역할 (~2.5시간)" href="/learn-rl-for-llms/02-rl-meets-llm/01-why-rl-for-llm/" description="SFT·선호 최적화·온라인 RL을 연결하는 후학습 지도." />
-  <LinkCard title="03. RLHF와 AI 피드백 (~3시간)" href="/learn-rl-for-llms/03-rlhf/01-rlhf-overview/" description="인간·AI 피드백, 보상 모델, 온라인 정책 개선." />
-  <LinkCard title="04. 직접 선호 최적화 (~3시간)" href="/learn-rl-for-llms/04-direct-preference/01-dpo/" description="DPO, SimPO 등 RLHF의 대안적 접근." />
-  <LinkCard title="05. 추론 모델과 정책 최적화 (~3.5시간)" href="/learn-rl-for-llms/05-reasoning-rl/01-reasoning-need/" description="GRPO·GSPO, 검증기, 탐색과 추론 시점 스케일링." />
-  <LinkCard title="06. RLVR (~3시간)" href="/learn-rl-for-llms/06-rlvr/01-rlvr-overview/" description="검증기 설계와 DeepSeek-R1을 포함한 검증 가능한 보상." />
-  <LinkCard title="07. 소프트웨어 공학과 코드 RL (~2.5시간)" href="/learn-rl-for-llms/07-code-rl/01-code-rl-basics/" description="테스트·실행 환경·저장소 수준 평가를 활용한 코드 RL." />
-  <LinkCard title="08. 멀티모달 모델과 RL (~3.5시간)" href="/learn-rl-for-llms/08-vision-rl/01-vl-rl-intro/" description="VLM RLHF·RLVR, 시각 추론, 컴퓨터 사용과 diffusion RL." />
-  <LinkCard title="09. 에이전트 RL (~3시간)" href="/learn-rl-for-llms/09-agent-rl/01-agent-rl-paradigm/" description="웹·도구 사용·멀티턴·멀티 에이전트 RL." />
-  <LinkCard title="10. RL 학습 인프라와 운영 (~1.5시간)" href="/learn-rl-for-llms/10-infrastructure/01-frameworks/" description="프레임워크, 분산·비동기 롤아웃과 재현 가능한 운영." />
-  <LinkCard title="11. 안전성·평가·열린 문제 (~1.5시간)" href="/learn-rl-for-llms/11-safety-future/01-safety-alignment/" description="안전 정렬, 명세 게임, 감독·레드팀 평가와 열린 문제." />
+  <LinkCard title="01. 강화학습 기초 (188분)" href="/learn-rl-for-llms/01-rl-fundamentals/01-what-is-rl/" description="MDP, 정책, 가치 함수, PPO와 보상 설계." />
+  <LinkCard title="02. LLM 후학습과 RL의 역할 (145분)" href="/learn-rl-for-llms/02-rl-meets-llm/01-why-rl-for-llm/" description="SFT·선호 최적화·온라인 RL을 연결하는 후학습 지도." />
+  <LinkCard title="03. RLHF와 AI 피드백 (205분)" href="/learn-rl-for-llms/03-rlhf/01-rlhf-overview/" description="인간·AI 피드백, 보상 모델, 온라인 정책 개선." />
+  <LinkCard title="04. 직접 선호 최적화 (165분)" href="/learn-rl-for-llms/04-direct-preference/01-dpo/" description="DPO, SimPO 등 RLHF의 대안적 접근." />
+  <LinkCard title="05. 추론 모델과 정책 최적화 (176분)" href="/learn-rl-for-llms/05-reasoning-rl/01-reasoning-need/" description="GRPO·GSPO, 검증기, 탐색과 추론 시점 스케일링." />
+  <LinkCard title="06. RLVR (149분)" href="/learn-rl-for-llms/06-rlvr/01-rlvr-overview/" description="검증기 설계와 DeepSeek-R1을 포함한 검증 가능한 보상." />
+  <LinkCard title="07. 소프트웨어 공학과 코드 RL (145분)" href="/learn-rl-for-llms/07-code-rl/01-code-rl-basics/" description="테스트·실행 환경·저장소 수준 평가를 활용한 코드 RL." />
+  <LinkCard title="08. 멀티모달 모델과 RL (205분)" href="/learn-rl-for-llms/08-vision-rl/01-vl-rl-intro/" description="VLM RLHF·RLVR, 시각 추론, 컴퓨터 사용과 diffusion RL." />
+  <LinkCard title="09. 에이전트 RL (173분)" href="/learn-rl-for-llms/09-agent-rl/01-agent-rl-paradigm/" description="웹·도구 사용·멀티턴·멀티 에이전트 RL." />
+  <LinkCard title="10. RL 학습 인프라와 운영 (90분)" href="/learn-rl-for-llms/10-infrastructure/01-frameworks/" description="프레임워크, 분산·비동기 롤아웃과 재현 가능한 운영." />
+  <LinkCard title="11. 안전성·평가·열린 문제 (95분)" href="/learn-rl-for-llms/11-safety-future/01-safety-alignment/" description="안전 정렬, 명세 게임, 감독·레드팀 평가와 열린 문제." />
 </CardGrid>
 
 ## 학습과 재현 기준
 
 이 강의는 기초 RL부터 선호 최적화, 검증 가능한 보상, 멀티모달·에이전트 RL을 연결합니다. 논문의 역사적 실험 결과와 현재 라이브러리 API를 구분해 읽습니다. 특히 [GRPO·DAPO·Dr. GRPO](./05-reasoning-rl/03-dapo-drgrpo/)의 정규화 차이와 [프레임워크 지원 현황](./10-infrastructure/01-frameworks/)은 구현을 선택하기 전에 확인하세요.
 
-2026년 10월 23일 기준으로 참고문헌과 주요 수식을 검토했습니다. 예제의 작은 수치 검증과 대규모 모델 학습 재현은 서로 다른 검증 단계입니다. 성능을 비교할 때는 모델·데이터 분할·평가 버전·샘플 수·계산 예산을 함께 기록하세요.
+각 섹션의 시간은 챕터별 예상 학습 시간을 합산한 값입니다. 마지막 장에서 퀴즈를 풀고 틀린 문항의 해설과 본문을 대조해 보세요.
+
+2026년 12월 26일에는 [검증기의 허점을 찾는 실습](./06-rlvr/04-rule-based-reward/)과 [한 번의 성공률과 여러 번 시도한 성공률 비교](./11-safety-future/03-open-problems/)를 보강했습니다. 예제의 작은 수치 검증과 대규모 모델 학습 재현은 서로 다른 검증 단계입니다. 성능을 비교할 때는 모델·데이터 분할·평가 버전·샘플 수·계산 예산을 함께 기록하세요.

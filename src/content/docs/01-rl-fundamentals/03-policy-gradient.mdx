@@ -1,33 +1,33 @@
 ---
-title: "정책 경사법 (Policy Gradient)"
-description: "REINFORCE 알고리즘과 정책 경사 정리, 높은 분산 문제와 베이스라인 도입을 학습합니다."
+title: "정책 그래디언트 (Policy Gradient)"
+description: "REINFORCE 알고리즘과 정책 그래디언트 정리, 높은 분산 문제와 베이스라인 도입을 학습합니다."
 sidebar:
   order: 3
 learning_objectives:
-  - "정책 경사 정리(Policy Gradient Theorem)를 수학적으로 유도하고 설명할 수 있다"
+  - "정책 그래디언트 정리(Policy Gradient Theorem)를 수학적으로 유도하고 설명할 수 있다"
   - "로그 미분 트릭(log-derivative trick)의 원리를 이해한다"
   - "높은 분산 문제의 원인과 베이스라인을 통한 분산 감소 방법을 설명할 수 있다"
 estimated_minutes: 35
 references:
-  - { title: "Policy Gradient Methods for Reinforcement Learning with Function Approximation", authors: "Sutton, R. S., McAllester, D., Singh, S., & Mansour, Y.", year: 2000, url: "https://papers.nips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html", note: "정책 경사 정리의 원전(NeurIPS 1999) — 본 장의 정리 유도와 베이스라인 불편성 주장의 1차 출처." }
+  - { title: "Policy Gradient Methods for Reinforcement Learning with Function Approximation", authors: "Sutton, R. S., McAllester, D., Singh, S., & Mansour, Y.", year: 2000, url: "https://papers.nips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html", note: "정책 그래디언트 정리의 원전(NeurIPS 1999) — 본 장의 정리 유도와 베이스라인 불편성 주장의 1차 출처." }
   - { title: "Reinforcement Learning: An Introduction (2nd ed.)", authors: "Sutton, R. S., & Barto, A. G.", year: 2018, url: "http://incompleteideas.net/book/the-book-2nd.html", note: "REINFORCE · 로그 미분 트릭 · 베이스라인 분산 감소의 표준 교과서 서술(Chapter 13)." }
   - { title: "Spinning Up: Intro to Policy Optimization", authors: "OpenAI", url: "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html", note: "정책 기울기 · 로그 확률 트릭 · 어드밴티지 베이스라인을 현대적 표기로 요약한 교육 자료." }
-  - { title: "High-Dimensional Continuous Control Using Generalized Advantage Estimation", authors: "Schulman, J., Moritz, P., Levine, S., Jordan, M., & Abbeel, P.", year: 2016, url: "https://arxiv.org/abs/1506.02438", note: "어드밴티지 기반 정책 경사의 편향-분산 트레이드오프를 정리 — 다음 장과의 가교." }
+  - { title: "High-Dimensional Continuous Control Using Generalized Advantage Estimation", authors: "Schulman, J., Moritz, P., Levine, S., Jordan, M., & Abbeel, P.", year: 2016, url: "https://arxiv.org/abs/1506.02438", note: "어드밴티지 기반 정책 그래디언트의 편향-분산 트레이드오프를 정리 — 다음 장과의 가교." }
 ---
 
 ## 왜 정책을 직접 최적화하는가?
 
-가치 기반 방법(Q-learning, DQN)은 먼저 가치 함수를 학습한 뒤, 이를 통해 암묵적으로 정책을 도출합니다. 반면 **정책 경사법(Policy Gradient)** 은 정책 [\\(\pi_\theta\\)](../00-notation/#policies)를 파라미터 $\theta$로 직접 매개변수화하여, 목적함수 [\\(J(\theta)\\)](../00-notation/#policy-gradient)를 경사 상승법(gradient ascent)으로 직접 최적화합니다.
+가치 기반 방법(Q-learning, DQN)은 먼저 가치 함수를 학습한 뒤, 이를 통해 암묵적으로 정책을 도출합니다. 반면 **정책 그래디언트(Policy Gradient)** 는 정책 [\\(\pi_\theta\\)](../00-notation/#policies)를 파라미터 $\theta$로 직접 매개변수화하여, 목적함수 [\\(J(\theta)\\)](../00-notation/#policy-gradient)를 경사 상승법(gradient ascent)으로 직접 최적화합니다.
 
-정책 경사법이 필요한 이유는 다음과 같습니다:
+정책 그래디언트가 필요한 이유는 다음과 같습니다:
 
 - **연속 행동 공간**: $\arg\max_a Q(s,a)$를 계산하기 어려운 경우
 - **확률적 정책 필요**: 포커처럼 최적 전략이 본질적으로 확률적인 경우
 - **LLM 적용**: 어휘 크기가 수만 개인 이산 공간에서도 정책을 자연스럽게 표현 가능
 
-## 정책 경사 학습 흐름
+## 정책 그래디언트 학습 흐름
 
-정책 경사는 현재 정책으로 경험을 모으고, 그 경험의 수익으로 로그 확률의 경사를 가중한 뒤, 정책 파라미터를 갱신하는 과정을 반복합니다.
+정책 그래디언트는 현재 정책으로 경험을 모으고, 그 경험의 수익으로 로그 확률의 경사를 가중한 뒤, 정책 파라미터를 갱신하는 과정을 반복합니다.
 
 ```text
 현재 정책 π_θ
@@ -39,7 +39,7 @@ references:
 G_t
     │  γ^t · ∇_θ log π_θ(a_t | s_t) · G_t
     ▼
-정책 경사 추정 ∇_θ J(θ)
+정책 그래디언트 추정 ∇_θ J(θ)
     │  θ ← θ + α ∇_θ J(θ)
     └────────────────────────▶ 갱신된 정책 π_θ
 ```
@@ -54,7 +54,7 @@ $$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_{t=0}^{T} \gamma^t R
 
 이 장의 $R_{t+1}$은 Sutton & Barto의 전이 후 보상 표기를 따른다. $\gamma<1$의 시작 수익을 미분하면 아래 기울기에는 $\gamma^t$도 들어간다. $\gamma=1$의 유한 에피소드에서는 이 가중치가 1이다. 여기서 $\tau = (s_0, a_0, r_1, s_1, a_1, \ldots)$는 정책 $\pi_\theta$를 따라 생성된 궤적(trajectory)입니다. 목표는 $\theta$에 대해 $J(\theta)$를 최대화하는 것입니다.
 
-## 로그 미분 트릭과 정책 경사 정리
+## 로그 미분 트릭과 정책 그래디언트 정리
 
 $J(\theta)$의 경사를 계산하려면 기댓값 안의 확률 분포가 $\theta$에 의존하므로, 단순한 경사 계산이 불가능합니다. 이를 해결하는 것이 **로그 미분 트릭(log-derivative trick)** 입니다:
 
@@ -80,7 +80,7 @@ $$\nabla_\theta \log p(\tau \mid \theta) = \sum_{t=0}^{T} \nabla_\theta \log \pi
 
 > **직관.** 환경은 $\theta$를 모르므로 그래디언트에서 자동으로 탈락한다는 의미이며, 결국 학습 신호는 "각 시점에 선택한 행동의 [스코어 함수](../00-notation/#policy-gradient) 합"으로만 남아 모델이 모르는 환경에서도 계산이 가능해지는 역할을 합니다.
 
-이를 통해 **[정책 경사 정리(Policy Gradient Theorem)](../00-notation/#policy-gradient)** 가 도출됩니다:
+이를 통해 **[정책 그래디언트 정리(Policy Gradient Theorem)](../00-notation/#policy-gradient)** 가 도출됩니다:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau\sim\pi_\theta}\left[\sum_{t=0}^{T}\gamma^t\nabla_\theta\log\pi_\theta(a_t\mid s_t)G_t\right]$$
 
@@ -90,7 +90,7 @@ $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau\sim\pi_\theta}\left[\sum_{t=0}^{T}\
 
 ## REINFORCE 알고리즘
 
-Williams (1992)가 제안한 **REINFORCE** 는 정책 경사 정리를 몬테카를로 샘플링으로 구현한 최초의 알고리즘입니다:
+Williams (1992)가 제안한 **REINFORCE** 는 정책 그래디언트 정리를 몬테카를로 샘플링으로 구현한 최초의 알고리즘입니다:
 
 1. 현재 정책 $\pi_\theta$로 완전한 에피소드 $\tau = (s_0, a_0, r_1, \ldots, s_T)$를 샘플링
 2. 각 시점 $t$에서 누적 보상 $G_t = \sum_{k=t}^{T} \gamma^{k-t} r_{k+1}$ 계산
@@ -120,7 +120,7 @@ $$\mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \cdot b
 
 > **직관.** 행동에 무관한 상수 $b(s)$는 모든 행동의 스코어 함수에 똑같이 곱해지는데, 스코어 함수의 기대값이 0이라는 항등식 때문에 기대값에서 깔끔하게 상쇄된다는 의미입니다. 그래서 어떤 상태 함수든 편향 없이 빼도 무방하다는 자유도가 생기는 역할을 합니다.
 
-따라서 수정된 정책 경사는:
+따라서 수정된 정책 그래디언트는:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau\sim\pi_\theta}\left[\sum_{t=0}^{T}\gamma^t\nabla_\theta\log\pi_\theta(a_t\mid s_t)(G_t-b(s_t))\right]$$
 

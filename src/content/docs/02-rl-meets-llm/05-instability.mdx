@@ -23,6 +23,8 @@ references:
     url: "https://arxiv.org/abs/2203.02155"
 ---
 
+import Quiz from '../../../components/learning/Quiz';
+
 ## LLM RL의 특수한 불안정성
 
 전통적인 RL(아타리 게임, 로봇 제어)에서도 불안정성은 주요 도전입니다. 그러나 LLM RL은 다음과 같은 이유로 **특히 불안정** 합니다.
@@ -104,3 +106,5 @@ $$\eta(t) = \begin{cases} \eta_{max} \cdot \frac{t}{T_{warmup}} & t \leq T_{warm
 | Critic 초기화 | Reward Model에서 | 빠른 수렴 |
 
 이러한 안정화 기법들의 결합은 대규모 LLM에 PPO를 성공적으로 적용하는 데 필수적입니다. 다음 섹션에서는 이 모든 요소가 통합된 완전한 RLHF 파이프라인을 살펴봅니다.
+
+<Quiz client:visible section="02-rl-meets-llm" />

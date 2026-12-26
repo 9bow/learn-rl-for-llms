@@ -12,14 +12,14 @@ LLM 분야에서 쓰이는 강화학습 기법을 기초부터 RLHF, DPO, GRPO, 
 
 - 11개 섹션
 - 60개 학습 챕터 + 홈 문서 1개
-- 11개 섹션별 퀴즈 JSON 데이터
+- 각 섹션 마지막 장에 복습 퀴즈 수록 (총 134문항)
 - 문서 품질 점검 스크립트 포함
-- Astro 6 + Starlight + React 기반
+- Astro 7 + Starlight + React 기반
 - 수식 렌더링을 위한 KaTeX 설정 포함
 
 ## 커리큘럼
 
-1. 강화학습 기초: MDP, 정책, 가치 함수, 정책 경사, PPO, 보상 설계
+1. 강화학습 기초: MDP, 정책, 가치 함수, 정책 그래디언트, PPO, 보상 설계
 2. LLM 후학습과 RL의 역할: SFT·선호 최적화·온라인 RL, 토큰 수준 MDP, KL 제약과 재현성
 3. RLHF와 AI 피드백: 보상 모델, PPO 기반 RLHF, Constitutional AI, RLAIF와 한계
 4. 직접 선호 최적화: DPO 수학, IPO·KTO·ORPO·SimPO, 강건·순위·온라인 선호 최적화

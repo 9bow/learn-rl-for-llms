@@ -1,6 +1,6 @@
 # 용어 추가 제안
 
-이 파일은 [AI/ML 용어집(terms.kr)](https://poc.terms.kr/llms.txt)을 2026-08-28에 확인했을 때 수록되어 있지 않았고, 이 학습 사이트에서 반복적으로 사용하는 용어만 모은 보조 용어집입니다. 이미 수록된 `reinforcement learning`, `policy gradient`, `direct preference optimization`, `rollout`, `rejection sampling`은 중복해 적지 않습니다.
+이 파일은 [AI/ML 용어집(terms.kr)](https://terms.kr/llms.txt)을 2026-12-26에 확인했을 때 수록되어 있지 않았고, 이 학습 사이트에서 반복적으로 사용하는 용어만 모은 보조 용어집입니다. 강화학습(reinforcement learning), 정책 그래디언트(policy gradient), 직접 선호 최적화(direct preference optimization), 롤아웃(rollout), 거부 샘플링(rejection sampling), 전문가 혼합(mixture of experts)은 사전 표기를 따릅니다.
 
 | 영어 | 권장 한국어 | 간단한 정의 | 공식·원문 근거 |
 | --- | --- | --- | --- |
@@ -23,5 +23,6 @@
 | Agentic Reinforcement Learning | 에이전트형 강화학습 | 도구·환경과 여러 단계로 상호작용하는 에이전트를 강화학습으로 개선하는 접근. | [RAGEN](https://arxiv.org/abs/2504.20073) |
 | Asynchronous Reinforcement Learning | 비동기 강화학습 | 롤아웃 생성과 정책 학습을 동시에 진행해 장치 유휴 시간을 줄이는 학습 방식. | [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) |
 | Policy Staleness | 정책 최신성 저하 | 롤아웃을 만든 정책과 현재 업데이트 중인 정책의 차이로 생기는 오프폴리시 편향. | [IMPALA](https://arxiv.org/abs/1802.01561) |
-| Mixture of Experts (MoE) | 전문가 혼합 | 입력에 따라 일부 전문가 네트워크만 선택해 계산하는 희소 모델 구조. | [Qwen3 기술 보고서](https://arxiv.org/abs/2505.09388) |
 | Computer Use | 컴퓨터 사용 | 화면 관찰과 키보드·마우스 행동을 통해 실제 컴퓨터 환경을 조작하는 에이전트 능력. | [OSWorld](https://arxiv.org/abs/2404.07972) |
+| pass@k | k회 이내 한 번 이상 성공할 확률 | 문제마다 k개 답안 중 하나라도 검증을 통과할 확률을 구하고 문제 전체에서 평균한 값. | [HumanEval](https://arxiv.org/abs/2107.03374) |
+| Isomorphic Perturbation Testing (IPT) | 동형 변형 검사 | 관계 구조를 보존한 채 식별자 등을 바꾸고, 같은 출력 규칙이 변형된 사례에도 적용되는지 확인하는 검사. | [Helff 등](https://arxiv.org/abs/2604.15149) |

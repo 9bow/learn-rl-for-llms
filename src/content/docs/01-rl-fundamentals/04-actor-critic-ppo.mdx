@@ -21,7 +21,7 @@ import Mermaid from '../../../components/learning/Mermaid.tsx';
 
 **Actor-Critic** 은 정책 기반(Actor)과 가치 기반(Critic)의 장점을 결합한 아키텍처입니다.
 
-- **Actor** [\\(\pi_\theta(a \mid s)\\)](../00-notation/#policies): 행동을 선택하는 정책 네트워크. 정책 경사법으로 업데이트
+- **Actor** [\\(\pi_\theta(a \mid s)\\)](../00-notation/#policies): 행동을 선택하는 정책 네트워크. 정책 그래디언트로 업데이트
 - **Critic** $V_\phi(s)$ 또는 $Q_\phi(s,a)$: 현재 정책의 [가치를 추정하는 네트워크](../00-notation/#value-functions). TD 오차(temporal difference error)로 업데이트
 
 Actor-Critic의 핵심은 Critic이 REINFORCE의 Monte Carlo 반환 $G_t$ 대신 **저분산 [어드밴티지](../00-notation/#value-functions) 추정치** 를 제공한다는 점입니다:

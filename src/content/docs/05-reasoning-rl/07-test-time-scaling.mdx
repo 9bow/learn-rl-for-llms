@@ -23,6 +23,8 @@ references:
     url: "https://arxiv.org/abs/2305.20050"
 ---
 
+import Quiz from '../../../components/learning/Quiz';
+
 ## 추론 스케일링의 등장
 
 전통적인 LLM 성능 향상 전략은 **파라미터 스케일링** 이었다. 더 많은 파라미터, 더 많은 훈련 데이터, 더 많은 훈련 컴퓨팅으로 성능을 높인다. 이 접근은 Chinchilla 스케일링 법칙으로 체계화되었다.
@@ -97,3 +99,5 @@ Lightman et al.의 연구에서 PRM을 사용한 Best-of-N은 ORM이나 다수�
 ## Inference Scaling Laws
 
 arXiv:2408.00724 연구는 추론 스케일링 법칙을 체계적으로 연구했다. 이 연구는 모델 크기와 greedy·다수결·best-of-N·트리 탐색의 연산 대비 성능을 비교한다. 특정 MATH 설정에서 Llemma-7B와 탐색 조합이 더 큰 모델을 능가하는 사례를 보고한다. 성능이 연산의 로그에 비례한다는 보편 식은 아니다. 문제 난이도·선택기·생성기와 전체 FLOPs를 함께 비교한다.
+
+<Quiz client:visible section="05-reasoning-rl" />

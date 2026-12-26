@@ -15,6 +15,8 @@ references:
   - {"title": "Beyond the Dirac Delta: Mitigating Diversity Collapse in Reinforcement Fine-Tuning for Versatile Image Generation", "url": "https://arxiv.org/abs/2601.12401"}
 ---
 
+import Quiz from '../../../components/learning/Quiz';
+
 ## 디노이징을 정책으로 보기
 
 확산 모델의 생성 과정은 노이즈에서 샘플을 점차 복원한다. RL은 최종 샘플의 비미분 보상도 최적화할 수 있다. 다만 선호 정렬에 반드시 RL만 필요한 것은 아니며, 지도 미세조정·선호 최적화와 비교해야 한다.
@@ -27,7 +29,7 @@ $$\pi_\theta(x_{t-1}\mid x_t,c)$$
 
 ## DDPO
 
-[Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301)은 디노이징 과정을 다단계 의사결정으로 두고 정책 경사를 적용한다. 압축률·미적 품질·프롬프트 정렬 같은 최종 목표를 연구한다.
+[Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301)은 디노이징 과정을 다단계 의사결정으로 두고 정책 그래디언트를 적용한다. 압축률·미적 품질·프롬프트 정렬 같은 최종 목표를 연구한다.
 
 중요도 샘플링 변형은 이전 정책의 로그 확률을 보존해 표본을 재사용한다. 이는 오래된 표본을 제한 없이 재사용한다는 뜻이 아니다. 샘플러·클리핑·롤아웃 정책을 함께 고정한다. 여기서 DDPO는 이미지 생성 알고리즘이며 RLHF-V의 dense DPO와 다르다.
 
@@ -59,3 +61,5 @@ KL 항은 기반 분포와의 이탈을 줄일 수 있지만 모든 형태의 �
 | DRIFT | 다양성을 보존하는 생성 정렬 | 표본·프롬프트·그룹 shaping |
 
 보상 점수만으로 품질을 판단하지 않는다. 보지 않은 프롬프트, 인간 선호, 다양성, 실패 사례, 전체 생성 비용을 함께 보고한다.
+
+<Quiz client:visible section="08-vision-rl" />

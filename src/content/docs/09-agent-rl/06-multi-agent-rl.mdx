@@ -15,6 +15,8 @@ references:
   - {"title": "Multi-agent Reinforcement Learning in Sequential Social Dilemmas", "url": "https://arxiv.org/abs/1702.03037"}
 ---
 
+import Quiz from '../../../components/learning/Quiz';
+
 ## 여러 정책과 공동 결과
 
 멀티 에이전트 RL에서는 각 정책의 행동이 다른 정책의 관측·보상에 영향을 준다. 다른 에이전트도 학습하면 한 정책에서 본 환경은 계속 달라질 수 있다. 이를 비정상성 문제라고 한다.
@@ -62,3 +64,5 @@ CTDE는 훈련할 때 공동 정보를 사용하되, 실행 정책은 각자 허
 | 환경 | 통신 경로·관측·실행 권한 |
 
 완전 연결 통신의 메시지 쌍 수는 에이전트 수의 제곱에 비례할 수 있다. 그러나 창발 복잡도나 총 조율 비용에 보편적인 제곱·로그 법칙이 있는 것은 아니다. 실제 시스템에서 성공률·조율 비용·실패 원인을 함께 측정한다.
+
+<Quiz client:visible section="09-agent-rl" />
