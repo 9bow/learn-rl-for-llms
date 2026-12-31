@@ -31,4 +31,8 @@
 | Intrinsic Reward | 내재적 보상 | 외부 과제 결과 외에 새 궤적 탐색·불확실성 같은 내부 기준으로 주는 보상. | [MERCI](https://arxiv.org/abs/2510.16614) |
 | Overlong Reward Shaping | 과도한 길이 보상 조정 | 생성 길이 제한 부근의 점진적인 벌점으로 길이와 잘림의 학습 신호를 다루는 기법. | [DAPO](https://arxiv.org/abs/2503.14476) |
 | Importance Sampling Ratio | 중요도 샘플링 비율 | 대상 정책 확률을 샘플 생성 정책 확률로 나눈 비율. 표본 분포 차이를 보정하는 데 사용한다. | [PPO](https://arxiv.org/abs/1707.06347) |
+| On-Policy Distillation (OPD) | 온폴리시 증류 | 학생 모델이 생성한 응답에서 교사의 다음 토큰 분포에 맞추는 증류. | [GKD](https://arxiv.org/abs/2306.13649) |
+| Rubric Reward | 루브릭 보상 | 문제별 평가 항목의 충족 여부를 가중 합산한 보상. | [Rubrics as Rewards](https://arxiv.org/abs/2507.17746) |
+| Training-Inference Mismatch (TIM) | 학습·추론 불일치 | 롤아웃 엔진과 학습 엔진이 같은 토큰에 서로 다른 확률을 주는 현상. | [Score Centering](https://arxiv.org/abs/2609.20807) |
+| Score Centering | 스코어 센터링 | 토큰 스코어에서 롤아웃 분포 아래의 기대 스코어를 빼 드리프트를 없애는 보정. | [Score Centering](https://arxiv.org/abs/2609.20807) |
 | Agent Score Difference (ASD) | 에이전트 점수 차이 | 감독 프로토콜이 진실한 주장에 기만보다 주는 상대 이득을 평가하는 지표. | [감독 벤치마크](https://arxiv.org/abs/2504.03731) |

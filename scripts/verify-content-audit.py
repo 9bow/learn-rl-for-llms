@@ -12,7 +12,7 @@ if not __debug__:
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "src/content/docs"
 chapters = sorted(p for p in DOCS.rglob("*.mdx") if p.parent != DOCS)
-assert len(chapters) == 60
+assert len(chapters) == 63
 last = {}
 mounted = {}
 for chapter in chapters:

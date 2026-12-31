@@ -7,7 +7,7 @@ learning_objectives:
   - "파라미터 스케일링과 추론 스케일링의 트레이드오프를 이해한다"
   - "Best-of-N, 다수결 투표, 빔 서치, MCTS의 원리와 적용 조건을 설명할 수 있다"
   - "PRM 기반 검증이 테스트 타임 스케일링 효율을 높이는 이유를 파악한다"
-estimated_minutes: 28
+estimated_minutes: 30
 references:
   - title: "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"
     authors: "Snell, C., Lee, J., Xu, K., & Kumar, A."
@@ -21,9 +21,11 @@ references:
     authors: "Lightman, H., et al."
     year: 2023
     url: "https://arxiv.org/abs/2305.20050"
+  - title: "s1: Simple test-time scaling"
+    authors: "Muennighoff, N., et al."
+    year: 2025
+    url: "https://arxiv.org/abs/2501.19393"
 ---
-
-import Quiz from '../../../components/learning/Quiz';
 
 ## 추론 스케일링의 등장
 
@@ -65,6 +67,12 @@ $$
 
 피드백은 외부 검증기(컴파일러, 계산기 등)에서 올 수도 있고, 모델 자체의 자기 평가일 수도 있다. 예를 들어 컴파일 오류를 고친 뒤에는 이전에 통과한 테스트도 다시 실행해 새 오류가 생기지 않았는지 확인한다.
 
+## 한 응답의 추론 길이 조절하기
+
+여러 응답을 뽑지 않고 한 응답의 생각을 늘리거나 줄일 수도 있다. [s1](https://arxiv.org/abs/2501.19393)의 **예산 강제(budget forcing)** 는 디코딩에만 개입한다. 상한에 도달하면 생각 종료 토큰을 넣어 바로 답하게 하고, 더 생각하게 하려면 종료 토큰을 막고 "Wait"를 덧붙인다.
+
+논문의 s1-32B는 이 방법으로 AIME24 정확도가 50%에서 57%로 올랐다. 길이를 계속 늘리면 향상은 멈춘다. 이미 맞은 답을 뒤집는 경우도 생길 수 있으므로 길이별로 "틀림에서 맞음"과 "맞음에서 틀림"의 수를 나눠 센다. 추론 예산을 비교할 때는 평균 길이가 아니라 문제별 토큰 수와 정확도를 함께 기록한다.
+
 ## 검색 기반 추론
 
 더 구조적인 탐색 방법들이 있다.
@@ -101,5 +109,3 @@ Lightman et al.의 연구에서 PRM을 사용한 Best-of-N은 ORM이나 다수�
 arXiv:2408.00724 연구는 추론 스케일링 법칙을 체계적으로 연구했다. 이 연구는 모델 크기와 greedy·다수결·best-of-N·트리 탐색의 연산 대비 성능을 비교한다. 특정 MATH 설정에서 Llemma-7B와 탐색 조합이 더 큰 모델을 능가하는 사례를 보고한다. 성능이 연산의 로그에 비례한다는 보편 식은 아니다. 문제 난이도·선택기·생성기와 전체 FLOPs를 함께 비교한다.
 
 작은 모델의 후보에서 정답이 거의 나오지 않는다면 선택기에 연산을 더 배정해도 효과가 작습니다. 문제 난이도별로 정확도, 생성과 검증에 쓴 토큰 수, 지연 시간을 함께 기록하세요.
-
-<Quiz client:visible section="05-reasoning-rl" />
