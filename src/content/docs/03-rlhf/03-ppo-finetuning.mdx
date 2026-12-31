@@ -11,7 +11,7 @@ estimated_minutes: 40
 references:
   - { title: "Proximal Policy Optimization Algorithms", authors: "Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O.", year: 2017, url: "https://arxiv.org/abs/1707.06347", note: "PPO 원 논문. 본 장에서 쓰이는 클립 비율 $r_t(\\theta)$와 clip 목적함수의 수식적 기원." }
   - { title: "Training language models to follow instructions with human feedback", authors: "Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C., Mishkin, P., et al.", year: 2022, url: "https://arxiv.org/abs/2203.02155", note: "InstructGPT. 4개 모델(Actor/Critic/Reward/Reference) 구성과 KL 페널티 β의 실무 설정의 표준 레퍼런스." }
-  - { title: "Secrets of RLHF in Large Language Models Part I: PPO", authors: "Zheng, R., et al.", year: 2023, url: "https://arxiv.org/abs/2307.04964", note: "PPO-RLHF의 안정화 기법(보상 클리핑, Value clip, 적응형 KL, 에포크 수)에 대한 체계적 실험. 본 장 구현 팁의 출처." }
+  - { title: "Secrets of RLHF in Large Language Models Part I: PPO", authors: "Zheng, R., et al.", year: 2023, url: "https://arxiv.org/abs/2307.04964", note: "PPO-RLHF의 안정화 기법(보상·advantage 정규화와 클리핑, KL 페널티, 모델 초기화)에 대한 비교 실험. 본 장 구현 팁의 참고 자료." }
   - { title: "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback", authors: "Bai, Y., Jones, A., Ndousse, K., Askell, A., Chen, A., et al.", year: 2022, url: "https://arxiv.org/abs/2204.05862", note: "Anthropic HH 데이터셋과 대규모 PPO-RLHF 학습 설정. 적응형 KL과 보상·유해성 트레이드오프의 실증 레퍼런스." }
   - { title: "Spinning Up in Deep RL — Proximal Policy Optimization", authors: "Achiam, J. (OpenAI)", year: 2018, url: "https://spinningup.openai.com/en/latest/algorithms/ppo.html", note: "PPO-Clip 목적함수와 GAE, 일반적 하이퍼파라미터 감각을 빠르게 복습할 수 있는 공식 튜토리얼." }
 ---
@@ -106,15 +106,15 @@ $V_t^{target} = \hat{A}_t + V_{\phi_{old}}(s_t)$로 계산한 뒤 경사를 끊�
 | PPO 에포크 수 | $K$ | $1 \sim 4$ | 데이터 재사용 횟수 |
 | 롤아웃 배치 크기 | $B$ | $64 \sim 512$ | 롤아웃 다양성 |
 
-Hu et al. (2023)은 PPO 에포크 수 $K$가 너무 크면 (>4) 동일 데이터를 과도하게 재사용하여 on-policy 특성이 훼손되고 학습이 불안정해짐을 보고했습니다.
+PPO 에포크 수 $K$를 늘리면 같은 롤아웃을 더 많이 재사용하지만, 갱신된 정책이 데이터를 만든 정책에서 점점 멀어집니다. 안정적인 $K$의 상한은 학습률과 배치 크기에 따라 달라지므로 에포크별 KL과 클립 비율을 보고 정합니다. 표의 KL 계수도 보상 척도에 의존합니다. InstructGPT의 값은 $\beta=0.02$로 표의 예시 범위보다 작습니다.
 
 ## 구현 팁: TRL 라이브러리
 
 [TRL v1.13.0 릴리스 노트](https://github.com/huggingface/trl/releases/tag/v1.13.0)와 [PR #7020](https://github.com/huggingface/trl/pull/7020)은 PPO 트레이너·구성·value-head 코드와 예제의 제거를 명시합니다. 루트 `from trl import PPOTrainer`는 앞선 v1.10에서 실험 경로로 이동했고, v1.13.0에서 그 실험 구현까지 제거됐습니다. 과거 `trl.experimental.ppo` 문서가 검색되어도 현재 릴리스에서 사용할 수 있다는 뜻은 아닙니다. PPO를 재현하려면 기존 코드를 지원하는 이전 버전과 예제를 함께 고정하거나, PPO를 지원하는 다른 프레임워크를 선택합니다.
 
-**주요 안정화 기법 (Hu et al., 2023 기반):**
+**주요 안정화 기법 ([Zheng et al., 2023](https://arxiv.org/abs/2307.04964) 참고):**
 
-1. **Critic 초기화**: 보상 모델 가중치로 초기화하면 초기 Advantage 추정의 정확도가 높아짐
+1. **Critic 사전학습**: PPO 전에 Critic의 가치 예측을 먼저 맞추면 초기 Advantage 추정이 안정됨. 논문에서 RM 초기화와 SFT 초기화의 최종 결과는 비슷했음
 2. **보상 클리핑**: 극단적 보상값을 $[-5, 5]$ 등으로 클리핑하여 Advantage 폭발 방지
 3. **Value Function 클리핑**: Critic 업데이트도 PPO 방식으로 클리핑 적용 가능
 4. **적응형 KL**: 목표 KL 발산을 설정하고 $\beta$를 동적으로 조정 (제어 규칙 예시)

@@ -126,8 +126,8 @@ PPO는 초기 PPO-RLHF의 대표 알고리즘이며, 현재는 critic 없는 방
 
 1. **구현 단순성**: 1차 최적화만 필요하며, 기존 딥러닝 프레임워크로 손쉽게 구현 가능
 2. **샘플 효율성**: 여러 에포크에 걸쳐 동일한 데이터 재사용 가능 (off-policy 특성 부분 활용)
-3. **안정성**: 클리핑이 정책의 급격한 변화를 방지
+3. **안정성**: 클리핑이 정책을 급격히 바꿀 유인을 줄임 (변화량의 상한을 보장하지는 않음)
 4. **범용성**: 연속/이산 행동 공간 모두 적용 가능
 5. **실증적 성능**: Schulman et al. (2017)이 다양한 벤치마크에서 TRPO 대비 동등하거나 우월한 성능 입증
 
-OpenAI의 InstructGPT, Anthropic의 Claude, DeepMind의 Sparrow 등 주요 RLHF 시스템이 모두 PPO를 핵심 알고리즘으로 사용했습니다. 이는 PPO의 안정성과 구현 용이성이 대규모 LLM 훈련 환경에서 특히 중요하기 때문입니다.
+OpenAI의 [InstructGPT](https://arxiv.org/abs/2203.02155)와 Anthropic의 [초기 RLHF 연구](https://arxiv.org/abs/2204.05862)는 PPO를 사용했습니다. 모든 RLHF 시스템이 PPO를 쓴 것은 아닙니다. DeepMind의 [Sparrow](https://arxiv.org/abs/2209.14375)는 A2C(advantage actor-critic)로 학습했습니다.
