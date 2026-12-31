@@ -65,14 +65,19 @@ export default function Quiz({ section }: { section: string }) {
   const [showResult, setShowResult] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/quiz/${section}.json`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Quiz request failed: ${res.status}`);
+        return res.json();
+      })
       .then((data: QuizQuestion[]) => setQuestions(data))
-      .catch(() => setQuestions([]));
+      .catch(() => setLoadFailed(true));
   }, [section]);
 
+  if (loadFailed) return <p role="alert">퀴즈를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p>;
   if (questions.length === 0) return <p>퀴즈를 불러오는 중...</p>;
 
   const q = questions[current];
