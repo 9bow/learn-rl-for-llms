@@ -127,7 +127,7 @@ DPO는 구현 관점에서 단순한 binary cross-entropy 분류 손실과 동�
 
 DPO는 발표 직후 LLM 미세조정 연구에서 폭넓게 채택되었다. 대표적인 적용 사례는 다음과 같습니다.
 
-**Zephyr-7B** (Tunstall et al., 2023): Mistral-7B를 기반으로 DPO를 적용하여 GPT-3.5-turbo 수준의 성능을 7B 모델에서 달성했다. AI Feedback(AIF) 데이터를 활용한 distilled DPO가 핵심이었다.
+**Zephyr-7B** ([Tunstall et al., 2023](https://arxiv.org/abs/2310.16944)): Mistral-7B에 DPO를 적용했다. 논문의 AlpacaEval 승률은 90.60%로 GPT-3.5-turbo의 89.37%와 비슷했지만, MT-Bench 점수는 7.34로 GPT-3.5-turbo의 7.94보다 낮았다. AI Feedback(AIF) 데이터를 활용한 distilled DPO가 핵심이었다.
 
 **Llama 계열 미세조정**: 커뮤니티의 Llama 기반 DPO 모델과 Meta 원본 모델의 학습 절차를 구분합니다. Llama 2-Chat 보고서는 rejection sampling과 PPO를 설명하며, 이를 DPO 사례로 분류할 수 없습니다. [Llama 3 보고서](https://arxiv.org/abs/2407.21783)에서는 후학습 절차에 DPO를 포함합니다.
 

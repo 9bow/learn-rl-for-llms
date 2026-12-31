@@ -12,7 +12,7 @@ references:
   - { title: "Proximal Policy Optimization Algorithms", authors: "Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O.", year: 2017, url: "https://arxiv.org/abs/1707.06347", note: "PPO 원 논문. 본 장에서 쓰이는 클립 비율 $r_t(\\theta)$와 clip 목적함수의 수식적 기원." }
   - { title: "Training language models to follow instructions with human feedback", authors: "Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C., Mishkin, P., et al.", year: 2022, url: "https://arxiv.org/abs/2203.02155", note: "InstructGPT. 4개 모델(Actor/Critic/Reward/Reference) 구성과 KL 페널티 β의 실무 설정의 표준 레퍼런스." }
   - { title: "Secrets of RLHF in Large Language Models Part I: PPO", authors: "Zheng, R., et al.", year: 2023, url: "https://arxiv.org/abs/2307.04964", note: "PPO-RLHF의 안정화 기법(보상·advantage 정규화와 클리핑, KL 페널티, 모델 초기화)에 대한 비교 실험. 본 장 구현 팁의 참고 자료." }
-  - { title: "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback", authors: "Bai, Y., Jones, A., Ndousse, K., Askell, A., Chen, A., et al.", year: 2022, url: "https://arxiv.org/abs/2204.05862", note: "Anthropic HH 데이터셋과 대규모 PPO-RLHF 학습 설정. 적응형 KL과 보상·유해성 트레이드오프의 실증 레퍼런스." }
+  - { title: "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback", authors: "Bai, Y., Jones, A., Ndousse, K., Askell, A., Chen, A., et al.", year: 2022, url: "https://arxiv.org/abs/2204.05862", note: "Anthropic HH 데이터셋과 대규모 PPO-RLHF 학습 설정. 작은 고정 KL 계수(0.001)와 유용성·무해성 트레이드오프의 실증 레퍼런스." }
   - { title: "Spinning Up in Deep RL — Proximal Policy Optimization", authors: "Achiam, J. (OpenAI)", year: 2018, url: "https://spinningup.openai.com/en/latest/algorithms/ppo.html", note: "PPO-Clip 목적함수와 GAE, 일반적 하이퍼파라미터 감각을 빠르게 복습할 수 있는 공식 튜토리얼." }
 ---
 

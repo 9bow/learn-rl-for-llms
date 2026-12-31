@@ -18,7 +18,7 @@ references:
     year: 2025
     url: "https://arxiv.org/abs/2507.22607"
   - title: "WebRL: Training LLM Web Agents via Self-Evolving Online Curriculum Reinforcement Learning"
-    authors: "Qi, B., et al."
+    authors: "Qi, Z., et al."
     year: 2024
     url: "https://arxiv.org/abs/2411.02337"
 ---
@@ -57,7 +57,7 @@ SEC 논문은 비정상 Multi-Armed Bandit으로 문제 범주를 선택하고, 
 
 **WebRL** (Qi et al., 2024)은 웹 에이전트 훈련에 자기 진화 커리큘럼을 적용했다. 웹 태스크는 난이도가 매우 다양하고(간단한 버튼 클릭부터 복잡한 다단계 탐색까지), 자동 검증(태스크 완료 여부)이 가능하다.
 
-WebRL의 커리큘럼은 **온라인** 으로 동작한다. 모델이 현재 배치에서 생성한 실패 사례를 분석하여 다음 배치의 태스크 구성을 조정한다. 성공률이 너무 높으면 더 어려운 태스크로, 너무 낮으면 더 쉬운 태스크로 이동한다.
+WebRL의 커리큘럼은 **온라인** 으로 동작한다. 한 단계에서 에이전트가 실패한 과제를 바탕으로 다음 단계에 쓸 새 과제를 생성한다. 그런 다음 비평 모델(critic)이 새 과제의 초기 상태에 매긴 점수가 0.05와 0.75 사이인 과제만 남긴다. 이 범위는 현재 정책에 너무 어렵거나 너무 쉬운 과제를 걸러 낸다.
 
 ## VL-Cogito: 시각-언어 모델용 점진적 커리큘럼
 

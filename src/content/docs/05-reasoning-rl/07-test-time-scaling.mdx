@@ -55,7 +55,7 @@ $$
 y^* = \text{majority\_vote}(y_1, y_2, \ldots, y_N)
 $$
 
-수학 문제에서는 최종 답이 일치하는지 확인하고, 가장 많이 등장한 답을 선택한다. Wang et al. (2022)이 제안한 Self-Consistency는 GSM8K에서 단일 샘플 대비 10% 이상의 향상을 보였다. 별도의 보상 모델이 불필요하다는 장점이 있다.
+수학 문제에서는 최종 답이 일치하는지 확인하고, 가장 많이 등장한 답을 선택한다. [Wang et al. (2022)](https://arxiv.org/abs/2203.11171)이 제안한 Self-Consistency는 탐욕적 디코딩을 쓴 CoT 프롬프팅과 비교해 GSM8K 정확도를 최대 17.9%p 높였다. 별도의 보상 모델이 불필요하다는 장점이 있다.
 
 ## 반복 정제 (Iterative Refinement)
 

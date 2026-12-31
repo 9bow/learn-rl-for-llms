@@ -27,17 +27,17 @@ import Mermaid from '../../../components/learning/Mermaid.tsx';
 
 ## RLHF의 탄생 배경
 
-**RLHF(Reinforcement Learning from Human Feedback)** 는 Christiano et al. (2017)의 "Deep RL from Human Preferences" 논문에서 제안된 개념으로, 인간의 선호를 강화학습의 보상 신호로 활용하는 방법론입니다. 초기에는 아타리 게임이나 로봇 이동과 같은 전통적 RL 환경에서 보상 함수 설계의 어려움을 해결하는 목적으로 개발되었습니다.
+**RLHF(Reinforcement Learning from Human Feedback)** 는 인간의 선호를 강화학습의 보상 신호로 활용하는 방법론입니다. 인간의 평가나 순위로 정책을 학습하는 연구는 2010년대 초부터 있었고, [Christiano et al. (2017)](https://arxiv.org/abs/1706.03741)은 이를 심층 강화학습 규모로 확장했습니다. 초기에는 아타리 게임이나 로봇 이동과 같은 전통적 RL 환경에서 보상 함수 설계의 어려움을 해결하는 목적으로 개발되었습니다.
 
 **핵심 직관**: 많은 현실 문제에서 "좋은 행동"을 수식으로 명시하기는 어렵지만, 두 행동을 나란히 보고 어느 쪽이 더 낫다고 판단하기는 쉽습니다. RLHF는 이 비대칭성을 활용합니다. 인간이 직접 보상 함수를 설계하는 대신, 상대적 선호 판단을 통해 보상 함수를 간접적으로 학습하게 합니다.
 
-이 아이디어가 LLM에 본격적으로 적용된 것은 Stiennon et al. (2020)의 "Learning to summarize with human feedback"과 Ouyang et al. (2022)의 InstructGPT를 통해서입니다. InstructGPT는 RLHF가 대규모 언어 모델의 정렬 문제를 실질적으로 해결할 수 있음을 보여준 이정표적 연구입니다.
+이 아이디어가 LLM에 본격적으로 적용된 것은 Stiennon et al. (2020)의 "Learning to summarize from human feedback"과 Ouyang et al. (2022)의 InstructGPT를 통해서입니다. InstructGPT는 RLHF가 대규모 언어 모델의 지시 따르기를 실질적으로 개선할 수 있음을 보여준 이정표적 연구입니다.
 
 ### 역사적 맥락
 
 | 연도 | 연구 | 기여 |
 |------|------|------|
-| 2017 | Christiano et al. | 비디오 게임·로봇에 RLHF 최초 적용 |
+| 2017 | Christiano et al. | 인간 선호 학습을 심층 RL(아타리·로봇 시뮬레이션)로 확장 |
 | 2019 | Ziegler et al. | GPT-2 스타일 텍스트 생성에 RLHF 적용 |
 | 2020 | Stiennon et al. | TL;DR 요약에 RLHF 적용, 인간 선호 개선 확인 |
 | 2022 | Ouyang et al. | InstructGPT — 175B 모델에 RLHF 적용, ChatGPT의 전신 |
@@ -89,7 +89,7 @@ $$\mathcal{L}_{SFT}(\theta) = -\mathbb{E}_{(x, y^*) \sim \mathcal{D}_{SFT}} \lef
 
 **출력**: SFT 모델 $\pi_{SFT}$. 이 모델은 이후 두 가지 역할을 합니다: (a) 보상 모델 초기화, (b) RL 단계의 레퍼런스 모델
 
-**데이터 수집 방법**: InstructGPT에서는 약 13,000개의 프롬프트-응답 쌍을 수집했습니다. 프롬프트는 OpenAI API를 통해 실제 사용자가 제출한 것을 활용했고, 주석자들이 각 프롬프트에 대해 이상적인 응답을 직접 작성했습니다. 이 단계가 비용이 가장 높습니다. 왜냐하면 응답 비교(선호 판단)보다 응답 생성이 주석자에게 훨씬 더 많은 시간과 전문 지식을 요구하기 때문입니다.
+**데이터 수집 방법**: InstructGPT에서는 약 13,000개의 프롬프트-응답 쌍을 수집했습니다. [논문의 표 6](https://arxiv.org/abs/2203.02155)에 따르면 SFT 학습 프롬프트 중 11,295개는 주석자가 작성했고 1,430개는 API 고객이 제출한 것입니다. 주석자들은 각 프롬프트에 대한 이상적인 응답도 직접 작성했습니다. 응답을 새로 쓰는 일은 이미 있는 응답을 비교하는 일보다 예제당 시간과 전문 지식이 더 많이 필요할 수 있습니다.
 
 ```python
 # SFT 학습 의사코드

@@ -90,7 +90,7 @@ $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau\sim\pi_\theta}\left[\sum_{t=0}^{T}\
 
 ## REINFORCE 알고리즘
 
-Williams (1992)가 제안한 **REINFORCE** 는 정책 그래디언트 정리를 몬테카를로 샘플링으로 구현한 최초의 알고리즘입니다:
+Williams (1992)가 제안한 **REINFORCE** 는 몬테카를로 샘플링으로 정책 그래디언트를 추정하는 초기의 대표 알고리즘입니다:
 
 1. 현재 정책 $\pi_\theta$로 완전한 에피소드 $\tau = (s_0, a_0, r_1, \ldots, s_T)$를 샘플링
 2. 각 시점 $t$에서 누적 보상 $G_t = \sum_{k=t}^{T} \gamma^{k-t} r_{k+1}$ 계산

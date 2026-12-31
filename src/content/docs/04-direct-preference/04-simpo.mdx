@@ -28,7 +28,7 @@ $$
 
 ## SimPO의 핵심 아이디어
 
-**SimPO(Simple Preference Optimization)** 는 Princeton NLP 그룹이 2024년 제안한 방법으로, 참조 정책과 응답 길이를 다루는 방식을 바꿉니다.
+**SimPO(Simple Preference Optimization)** 는 버지니아 대학교와 프린스턴 대학교 연구진이 2024년 제안한 방법으로, 참조 정책과 응답 길이를 다루는 방식을 바꿉니다.
 
 첫째, 참조 모델(reference model)을 완전히 제거합니다. DPO는 로그 확률비 $\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$를 암묵적 보상으로 사용하지만, SimPO는 **평균 로그 확률** 을 직접 암묵적 보상으로 사용합니다.
 

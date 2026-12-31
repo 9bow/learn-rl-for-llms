@@ -12,7 +12,7 @@ estimated_minutes: 40
 references:
   - { title: "Reinforcement Learning: An Introduction (2nd ed.)", authors: "Sutton, R. S., & Barto, A. G.", year: 2018, url: "http://incompleteideas.net/book/the-book-2nd.html", note: "정책/가치 함수/벨만 방정식의 표준 정의와 결정적 최적 정책 존재성(3장)의 1차 출처." }
   - { title: "Playing Atari with Deep Reinforcement Learning", authors: "Mnih, V., et al.", year: 2013, url: "https://arxiv.org/abs/1312.5602", note: "이산 행동 공간에서 Q-러닝을 함수 근사로 확장한 가치 기반 접근의 대표 사례." }
-  - { title: "Human-level control through deep reinforcement learning", authors: "Mnih, V., et al.", year: 2015, url: "https://www.nature.com/articles/nature14236", note: "DQN의 18개 아타리 행동 공간 성공 사례로, 가치 기반 vs 정책 기반 대비의 실증 근거." }
+  - { title: "Human-level control through deep reinforcement learning", authors: "Mnih, V., et al.", year: 2015, url: "https://www.nature.com/articles/nature14236", note: "게임마다 4~18개인 아타리 행동 공간에서 DQN이 성공한 사례로, 가치 기반 vs 정책 기반 대비의 실증 근거." }
   - { title: "Spinning Up: Key Concepts in RL", authors: "OpenAI", url: "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html", note: "V/Q/어드밴티지·벨만 방정식의 현대적 교육용 요약, 본 장의 한글 표기와 대응시켜 읽기 좋음." }
 ---
 
@@ -244,7 +244,7 @@ def value_iteration(mdp, gamma=0.9, tol=1e-6):
 | 편향 | 높음 (Q 추정 오차) | 낮음 |
 | LLM 적용 | 토큰 수준 Q값 추정 어려움 | 자연스러운 매핑 |
 
-LLM 정렬 분야에서는 행동 공간(전체 어휘, 수만 개의 토큰)이 매우 크기 때문에, $Q^*$를 직접 학습하는 가치 기반 방법보다 정책 기반 방법(PPO 등)이 주로 사용됩니다. DQN(Mnih et al., 2015)이 아타리 게임에서 성공한 것은 이산적이고 제한된 행동 공간(18개 행동) 덕분이었습니다.
+LLM 정렬 분야에서는 행동 공간(전체 어휘, 수만 개의 토큰)이 매우 크기 때문에, $Q^*$를 직접 학습하는 가치 기반 방법보다 정책 기반 방법(PPO 등)이 주로 사용됩니다. DQN(Mnih et al., 2015)이 다룬 아타리 게임은 행동이 게임마다 최대 18개인 이산 공간이어서, 모든 행동의 $Q$값을 한 번에 계산하고 최댓값을 고를 수 있었습니다.
 
 <Mermaid chart={`
 graph TD

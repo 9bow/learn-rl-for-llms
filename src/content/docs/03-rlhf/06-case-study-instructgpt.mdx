@@ -35,7 +35,7 @@ import Quiz from '../../../components/learning/Quiz';
 
 ## 데이터 수집 방법론
 
-InstructGPT는 OpenAI API를 통해 실제 사용자가 제출한 프롬프트를 기반으로 데이터를 구성했습니다. **40명의 계약직 주석자** 를 채용하여 세 가지 유형의 데이터를 수집했습니다:
+InstructGPT는 주석자가 작성한 프롬프트와 OpenAI API 고객이 제출한 프롬프트를 함께 사용했습니다. 논문의 표 6에서 학습 프롬프트의 출처는 단계마다 다릅니다. SFT는 주석자 11,295개와 고객 1,430개, RM은 주석자 6,623개와 고객 26,584개이고, PPO는 고객 31,144개만 썼습니다. **40명의 계약직 주석자** 를 채용하여 세 가지 유형의 데이터를 수집했습니다:
 
 **SFT 데이터 (~13,000개 프롬프트)**:
 - 주석자가 프롬프트를 직접 작성하거나 API에서 샘플링
@@ -68,7 +68,7 @@ InstructGPT는 OpenAI API를 통해 실제 사용자가 제출한 프롬프트�
 
 선호율은 비교 대상·모델 크기·프롬프트·동점 처리에 따라 달라진다. 서로 다른 비교의 비율을 합친 표를 제시하지 않는다.
 
-진실성(truthfulness) 측면에서도 InstructGPT는 TruthfulQA에서 GPT-3 대비 개선을 보였으나, 일부 NLP 벤치마크(SQuAD, HellaSwag 등)에서 소폭 하락 — **alignment tax** 의 실증적 관찰.
+진실성(truthfulness) 측면에서도 InstructGPT는 TruthfulQA에서 GPT-3 대비 개선을 보였으나, PPO 학습 후 일부 공개 NLP 벤치마크(SQuAD, DROP, HellaSwag, WMT 2015 프랑스어→영어 번역)의 성능은 GPT-3보다 떨어졌습니다. 논문은 이를 **alignment tax** 의 사례로 설명합니다. PPO-ptx는 모든 데이터셋에서 하락 폭을 줄였고 HellaSwag에서는 GPT-3를 넘었지만, DROP·SQuADv2·번역에서는 여전히 GPT-3보다 낮았습니다.
 
 ## ChatGPT와 GPT-4로의 진화
 
@@ -103,7 +103,7 @@ Meta의 **Llama 2**(Touvron et al., 2023)는 공개 가중치 모델의 선호 �
 | ChatGPT 초기판 | OpenAI | 공개한 대화형 RLHF 설명 범위 | 전체 세부 미공개 | 서비스 공개 |
 | GPT-4 | OpenAI | RLHF + RBRM | 미공개 | 기술 보고서 |
 | Claude 1/2/3 | Anthropic | Constitutional AI | 미공개 | 논문 공개 |
-| Llama 2 Chat | Meta | PPO-RLHF (이중 RM) | ~100만 쌍 | 모델+논문 |
+| Llama 2 Chat | Meta | 거부 샘플링 + PPO (이중 RM) | ~100만 쌍 | 모델+논문 |
 
 연구의 선호는 특정 주석자와 지시 분포에 기반한다. 모델은 여전히 단순 실수, 유해하거나 부정확한 응답을 만들 수 있다. 지시 따르기와 사실성·안전성을 같은 지표로 취급하지 않는다.
 

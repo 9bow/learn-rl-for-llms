@@ -60,11 +60,11 @@ LLM의 안전 정렬(safety alignment)은 모델이 해롭거나 위험한 내�
 모델: [맥락에 이끌려 위험한 정보를 제공]
 ```
 
-이를 **사고 유도 공격(thought-eliciting attack)** 이라고 합니다. 모델이 이전 맥락에 의해 유도되어 안전 지침을 위반하게 됩니다.
+이처럼 질문을 여러 턴에 나누어 위험한 의도를 숨기는 방식을 **멀티턴 탈옥 공격(multi-turn jailbreak)** 이라고 합니다. 모델이 이전 맥락에 이끌려 안전 지침을 위반하게 됩니다.
 
 ### MTSA의 접근법
 
-MTSA는 **적대적 반복 최적화(adversarial iterative optimization)** 를 사용합니다:
+MTSA는 두 단계로 구성됩니다. 첫 단계인 **사고 유도 공격 학습(thought-guided attack learning)** 에서 레드팀 모델은 공격 문장을 쓰기 전에 전략을 먼저 추론하도록 지도 학습됩니다. 여기서 사고하는 쪽은 공격 모델입니다. 둘째 단계인 **적대적 반복 최적화(adversarial iterative optimization)** 에서는 두 모델이 상호작용하며 함께 개선됩니다:
 
 **레드팀 모델 (Red-Team Model)**:
 - 목표: 타겟 모델을 안전 지침 위반으로 유도하는 멀티턴 대화를 생성
@@ -76,7 +76,7 @@ MTSA는 **적대적 반복 최적화(adversarial iterative optimization)** 를 �
 
 두 모델은 반복적으로 서로에게 적응하며 공진화(co-evolution)합니다:
 
-$$\theta_{red}^{(t+1)} = \arg\max_{\theta} \mathbb{E}\left[ r_{red}(\text{dialogue}(\theta, \phi_{target}^{(t)}) \right]$$
+$$\theta_{red}^{(t+1)} = \arg\max_{\theta} \mathbb{E}\left[ r_{red}(\text{dialogue}(\theta, \phi_{target}^{(t)})) \right]$$
 
 $$\phi_{target}^{(t+1)} = \arg\max_{\phi} \mathbb{E}\left[ r_{target}(\text{dialogue}(\theta_{red}^{(t+1)}, \phi)) \right]$$
 
