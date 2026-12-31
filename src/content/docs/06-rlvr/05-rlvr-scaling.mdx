@@ -7,7 +7,7 @@ learning_objectives:
   - "RLVR로 학습한 추론 능력이 도메인 간 일반화되는 증거를 설명할 수 있다"
   - "새로운 추론 행동이 관찰되었을 때 가능한 설명을 비교한다"
   - "검증 불가능 도메인에서 RLVR을 확장하는 접근법의 한계와 가능성을 파악한다"
-estimated_minutes: 22
+estimated_minutes: 25
 references:
   - title: "RLVE: Scaling Up Reinforcement Learning for Language Models with Adaptive Verifiable Environments"
     authors: "Zeng, Z., et al."
@@ -21,6 +21,10 @@ references:
     authors: "Snell, C., Lee, J., Xu, K., & Kumar, A."
     year: 2024
     url: "https://arxiv.org/abs/2408.03314"
+  - title: "The Art of Scaling Reinforcement Learning Compute for LLMs"
+    authors: "Khatri, D., et al."
+    year: 2025
+    url: "https://arxiv.org/abs/2510.13786"
 ---
 
 ## 도메인 전이의 핵심 질문
@@ -70,11 +74,21 @@ RLVE의 환경은 문제를 절차적으로 생성하고 알고리즘 보상을 
 
 ## RLVR의 스케일링 특성
 
-RLVR은 두 가지 축에서 스케일링된다.
+RLVR은 모델 크기, 데이터, 학습 연산이라는 세 축에서 스케일링된다.
 
 **모델 크기 스케일링**: 모델 크기와 사전학습은 탐색 가능한 정답 경로와 RL 결과에 영향을 준다. 크기를 늘릴 때 향상폭이 항상 커지는 법칙은 아니다. 이는 큰 모델이 이미 더 풍부한 추론 능력을 잠재적으로 가지고 있어 RL이 이를 더 효과적으로 이끌어낼 수 있기 때문으로 해석된다.
 
 **데이터 스케일링**: 문제 수와 유형을 동시에 늘리면 어느 쪽의 효과인지 알기 어렵다. 총 생성 토큰을 고정하고 기존 문제를 반복한 조건과 새 유형을 추가한 조건을 비교한다. 훈련에 포함하지 않은 유형의 점수도 별도로 기록한다.
+
+**학습 연산 스케일링**: 사전학습의 손실은 연산에 대한 거듭제곱 법칙으로 자주 요약하지만, 정답률은 1을 넘을 수 없으므로 RL 곡선은 포화한다. [Khatri 등(2025)](https://arxiv.org/abs/2510.13786)은 연산량 $C$에서의 보상 $R_C$를 다음 곡선으로 맞췄다.
+
+$$
+R_C-R_0=(A-R_0)\cdot\frac{1}{1+(C_{\text{mid}}/C)^B}
+$$
+
+$R_0$는 시작점, $A$는 연산을 늘렸을 때 다가가는 상한, $C_{\text{mid}}$는 향상의 절반에 도달하는 연산량, $B$는 곡선의 가파르기다. 논문은 손실 집계, 정규화, 커리큘럼 같은 선택이 주로 효율($B$, $C_{\text{mid}}$)을 바꾸고 상한 $A$는 크게 바꾸지 않았다고 보고한다.
+
+예를 들어 $R_0=0.2$, $B=1$이고 방법 1은 $A=0.5$, $C_{\text{mid}}=1{,}000$, 방법 2는 $A=0.6$, $C_{\text{mid}}=3{,}000$ GPU 시간이라고 하자. 1,000 GPU 시간에서는 0.35 대 0.30으로 방법 1이 앞서지만, 9,000 GPU 시간에서는 0.47 대 0.50으로 뒤집힌다. 짧은 실행 한 번의 점수로 방법을 고르면 더 높이 올라갈 방법을 버릴 수 있다. 여러 시점의 검증 점수로 곡선을 맞추고 비교한다.
 
 ## RLVR의 한계와 미래
 

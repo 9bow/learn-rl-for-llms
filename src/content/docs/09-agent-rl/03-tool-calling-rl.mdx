@@ -1,15 +1,16 @@
 ---
 title: "RL with Tool Calling"
-description: "ReTool의 결과 보상, RL-Factory의 실제 자료, 도구 관측 마스크와 실행 경계를 학습합니다."
+description: "ReTool과 Search-R1의 결과 보상, RL-Factory의 실제 자료, 도구 관측 마스크와 실행 경계를 학습합니다."
 sidebar:
   order: 3
 learning_objectives:
   - "도구 선택·호출 시점·인자의 오류를 구분한다"
   - "ReTool의 SFT 시작점과 결과 보상을 설명한다"
   - "도구 관측과 정책 행동의 마스크·권한·최종 상태 검증을 구분한다"
-estimated_minutes: 28
+estimated_minutes: 32
 references:
   - {"title": "ReTool: Reinforcement Learning for Strategic Tool Use in LLMs", "url": "https://arxiv.org/abs/2504.11536"}
+  - {"title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning", "url": "https://arxiv.org/abs/2503.09516"}
   - {"title": "RL-Factory official repository", "url": "https://github.com/Simple-Efficient/RL-Factory"}
   - {"title": "Toolformer: Language Models Can Teach Themselves to Use Tools", "url": "https://arxiv.org/abs/2302.04761"}
   - {"title": "Tool Learning with Foundation Models", "url": "https://arxiv.org/abs/2304.08354"}
@@ -28,6 +29,14 @@ references:
 논문의 32B 실험은 AIME에서 400 학습 스텝 후 67%를 보고하고, 비교한 텍스트 RL 기준선은 1,080스텝 후 40%를 보고한다. 원 논문의 확장 설정에서 보고한 72.5%는 별도 결과다. 도구 계산 비용·생성 예산이 다른 일반 언어 모델과의 공정한 비용 비교를 자동으로 뜻하지 않는다.
 
 ReTool의 보상을 임의의 "불필요한 호출 수 × 벌점" 수식으로 바꾸면 원 논문의 알고리즘을 재현한 것이 아니다. 비용 벌점은 별도의 설계 선택으로 평가해야 한다.
+
+## Search-R1: 검색을 추론에 끼워 넣기
+
+[Search-R1](https://arxiv.org/abs/2503.09516)은 추론 도중 언제 무엇을 검색할지를 학습한다. 모델이 검색어를 내면 환경이 문서를 돌려주고, 모델은 그것을 읽은 뒤 다시 검색하거나 답한다. 보상은 최종 답과 정답의 완전 일치 여부뿐이며 검색 과정에 점수를 주지 않는다. PPO와 GRPO를 모두 실험했다.
+
+여기서 마스크가 중요하다. 검색된 문서는 모델이 쓴 글이 아니므로 정책 손실과 KL 계산에서 제외한다. 논문의 비교에서 이 마스크를 쓴 모델이 쓰지 않은 모델보다 일관되게 높은 점수를 얻었다. 마스크가 없으면 정책은 검색 엔진이 돌려준 문장을 따라 쓰도록 학습된다.
+
+완전 일치 보상은 채점이 쉽지만 짧은 답에만 맞는다. 보고서처럼 긴 결과에는 [루브릭 보상](../../06-rlvr/07-rubric-rewards/)과 인용 검사가 필요하다. 또한 답이 맞아도 검색 문서에 근거가 있었는지, 모델이 이미 알던 답인지는 따로 확인한다.
 
 ## RL-Factory
 

@@ -10,6 +10,7 @@ learning_objectives:
 estimated_minutes: 32
 references:
   - { title: "SWE-bench: Can Language Models Resolve Real-world GitHub Issues?", url: "https://openreview.net/forum?id=VTF8yNQM66" }
+  - { title: "SWE-RL: Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution", url: "https://arxiv.org/abs/2502.18449" }
   - { title: "SWE-bench official evaluation harness", url: "https://github.com/SWE-bench/SWE-bench" }
   - { title: "Why SWE-bench Verified no longer measures frontier coding capabilities", url: "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" }
   - { title: "CodeRL: Mastering Code Generation through Pretrained Models and Deep Reinforcement Learning", url: "https://arxiv.org/abs/2207.01780" }
@@ -57,6 +58,17 @@ import Quiz from '../../../components/learning/Quiz';
 4. 패치, 에이전트 궤적, 표준 출력과 오류 출력
 
 이 기록은 “점수가 높다”는 주장보다 중요합니다. 재현 가능한 실패 사례가 있어야 보상 해킹, 하니스 오류, 실제 개선을 구분할 수 있습니다.
+
+## 실행하지 않는 보상: SWE-RL
+
+저장소마다 컨테이너를 만들고 테스트를 돌리는 비용은 큽니다. [SWE-RL](https://arxiv.org/abs/2502.18449)은 실행 대신 공개 저장소의 실제 수정 패치와 비교합니다. 출력 형식이 틀리면 -1, 맞으면 정답 패치와의 문자열 유사도(0~1)를 보상으로 주고 GRPO로 학습합니다. 논문의 Llama3-SWE-RL-70B는 SWE-bench Verified에서 41.0%를 보고했습니다.
+
+| 보상 | 장점 | 놓치는 것 |
+| --- | --- | --- |
+| 테스트 실행 | 동작을 직접 확인 | 환경 구축 비용, 테스트가 없는 요구사항 |
+| 패치 유사도 | 실행 환경 없이 대량 학습 | 다르게 쓴 올바른 수정, 한 글자 차이의 오류 |
+
+예를 들어 `<=`를 `<`로 잘못 쓴 패치는 정답과 거의 같아 높은 점수를 받지만 경계 조건에서 실패합니다. 유사도로 넓게 학습하더라도 평가는 테스트 실행으로 해야 합니다.
 
 ## RL에 사용할 때의 주의점
 

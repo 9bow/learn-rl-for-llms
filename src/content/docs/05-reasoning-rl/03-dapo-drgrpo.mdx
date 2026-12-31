@@ -1,6 +1,6 @@
 ---
-title: "DAPO, Dr. GRPO, REINFORCE++, GSPO"
-description: "GRPO 이후의 안정화·critic 제거·시퀀스 수준 정책 최적화 설계를 비교합니다."
+title: "DAPO, Dr. GRPO, GSPO와 이후의 정책 최적화"
+description: "GRPO 이후의 안정화·critic 제거·시퀀스 수준 정책 최적화와 CISPO, SAPO, VAPO의 설계를 비교합니다."
 sidebar:
   order: 3
 learning_objectives:
@@ -8,7 +8,8 @@ learning_objectives:
   - "토큰 수준 정책 그래디언트 손실의 의미와 시퀀스 수준 대비 장점을 설명할 수 있다"
   - "Dr. GRPO와 REINFORCE++가 critic·정규화·길이 편향을 다루는 관점을 비교한다"
   - "GSPO가 시퀀스 수준 확률 비율을 사용하는 이유를 설명할 수 있다"
-estimated_minutes: 25
+  - "CISPO와 SAPO가 클립 구간 밖의 토큰을 GRPO와 다르게 처리하는 방식을 비교한다"
+estimated_minutes: 32
 references:
   - { title: "DAPO: An Open-Source LLM Reinforcement Learning System at Scale", authors: "Yu, Q., et al. (ByteDance Seed)", year: 2025, url: "https://arxiv.org/abs/2503.14476", note: "DAPO 원 논문. 비대칭 Clip-Higher, 동적 샘플링, 토큰 수준 손실, 과장문 보상 설계의 네 가지 개선을 GRPO 위에 결합." }
   - { title: "Understanding R1-Zero-Like Training: A Critical Perspective", authors: "Liu, Z., et al.", year: 2025, url: "https://arxiv.org/abs/2503.20783", note: "Dr. GRPO를 제안한 논문. GRPO가 특히 오답 응답의 길이를 인위적으로 늘리는 optimization bias를 만들 수 있음을 지적하고 편향을 줄이는 목적식을 제시." }
@@ -17,6 +18,9 @@ references:
   - { title: "Spinning Up: Proximal Policy Optimization", authors: "OpenAI", url: "https://spinningup.openai.com/en/latest/algorithms/ppo.html", note: "PPO-Clip과 advantage 정규화의 교과서적 정리. 토큰 수준 손실 집계와 시퀀스 수준 집계의 차이를 대조하는 기준점." }
   - { title: "REINFORCE++: Stabilizing Critic-Free Policy Optimization with Global Advantage Normalization", authors: "Hu, J.", year: 2025, url: "https://arxiv.org/abs/2501.03262", note: "critic 없이 PPO 계열 안정화 요소를 결합하는 방법을 제시한다." }
   - { title: "Group Sequence Policy Optimization", authors: "Zheng, C., et al.", year: 2025, url: "https://arxiv.org/abs/2507.18071", note: "시퀀스 가능도에 기반한 importance ratio와 클리핑을 제안한다." }
+  - { title: "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention", authors: "MiniMax", year: 2025, url: "https://arxiv.org/abs/2506.13585", note: "중요도 가중치만 자르는 CISPO의 출처." }
+  - { title: "Soft Adaptive Policy Optimization", authors: "Gao, C., et al.", year: 2025, url: "https://arxiv.org/abs/2511.20347", note: "경성 클리핑을 매끄러운 게이트로 바꾸는 SAPO의 출처." }
+  - { title: "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks", authors: "ByteDance Seed", year: 2025, url: "https://arxiv.org/abs/2504.05118", note: "추론 학습에서 critic을 다시 쓰는 접근." }
 ---
 
 ## GRPO 이후에 무엇을 바꾸는가
@@ -104,7 +108,7 @@ $$
 
 > **직관.** 그룹 평균은 빼되 표준편차로 문제별 학습 가중치를 바꾸지 않는다. $C$는 최대 생성 길이 같은 고정 상수다. 고정 분모는 길이에 따른 가중치 변화를 줄이는 역할을 한다. 응답 길이나 현재 배치 길이를 분모로 쓰지 않는다.
 
-원 GRPO의 길이 정규화는 양의 advantage에서 짧은 응답의 토큰을, 음의 advantage에서 긴 응답의 토큰을 상대적으로 다르게 가중한다. 표준편차 정규화는 그룹 보상 분포에 따라 문제별 가중치를 바꾼다. Dr. GRPO의 수정은 이 두 편향을 겨냥하며, 모든 보상·모델의 최적성을 보장하지 않는다.
+원 GRPO의 길이 정규화는 양의 advantage에서 짧은 응답의 토큰을, 음의 advantage에서 긴 응답의 토큰을 상대적으로 다르게 가중한다. 표준편차 정규화는 그룹 보상 분포에 따라 문제별 가중치를 바꾼다. 구체적으로 짧은 정답은 토큰마다 더 큰 이득을 받고, 긴 오답은 토큰마다 더 작은 벌을 받는다. 그래서 오답이 길어지는 방향의 압력이 생긴다. Dr. GRPO의 수정은 이 두 편향을 겨냥하며, 모든 보상·모델의 최적성을 보장하지 않는다.
 
 | 설계 | 원 GRPO | DAPO | Dr. GRPO |
 |------|---------|------|----------|
@@ -128,11 +132,70 @@ $$
 
 GSPO 논문은 특히 MoE 훈련의 안정성을 연구한다. 성능 비교에서는 모델·보상·롤아웃 예산·추론 엔진을 함께 고정한다.
 
+## 클립 구간 밖의 토큰을 살리는 방법: CISPO와 SAPO
+
+[PPO 확률비](../../01-rl-fundamentals/00-notation/#ppo)가 클립 상한을 넘은 양의 advantage 토큰은 `min` 때문에 기울기가 0이 된다. "Wait"처럼 드물지만 추론의 방향을 바꾸는 토큰은 확률이 빠르게 커지므로 자주 잘린다. 두 방법은 이 토큰의 학습 신호를 남긴다.
+
+[CISPO](https://arxiv.org/abs/2506.13585)는 목적식이 아니라 중요도 가중치만 자른다.
+
+$$
+J_{\text{CISPO}}=\frac{1}{\sum_i|y_i|}\sum_i\sum_{t=1}^{|y_i|}\operatorname{sg}\big[\operatorname{clip}(\rho_{i,t},1-\varepsilon_{\text{low}},1+\varepsilon_{\text{high}})\big]\hat A_i\log\pi_\theta(y_{i,t}\mid x,y_{i,<t})
+$$
+
+> **직관.** $\operatorname{sg}$는 기울기를 막는 연산이므로 잘린 비율은 상수 가중치 역할만 한다. 기울기는 $\log\pi_\theta$로 흐르기 때문에 비율이 상한을 넘은 토큰도 상한만큼의 가중치로 계속 학습된다. 논문은 하한을 사실상 두지 않고 상한만 조정했다.
+
+[SAPO](https://arxiv.org/abs/2511.20347)는 경성 클리핑을 매끄러운 게이트로 바꾼다.
+
+$$
+f_{i,t}(\rho)=\frac{4}{\tau_i}\,\sigma\big(\tau_i(\rho-1)\big),\qquad
+\tau_i=\begin{cases}\tau_{\text{pos}} & \hat A_i>0\\ \tau_{\text{neg}} & \text{otherwise}\end{cases}
+$$
+
+> **직관.** 이 함수의 도함수는 $\rho=1$에서 1이고 비율이 1에서 멀어질수록 부드럽게 0으로 줄어든다. 경계에서 신호를 갑자기 끄는 대신 점점 약하게 만드는 역할을 한다. $\tau_{\text{neg}}$를 더 크게 두면 불안정해지기 쉬운 음의 업데이트를 더 빨리 줄인다.
+
+비율에 대한 기울기 가중치를 직접 비교하면 차이가 분명하다. 다음은 양의 advantage에서 비율이 1.0, 1.5, 3.0일 때의 값이다. CISPO는 $\log\pi_\theta$ 앞의 계수이므로 다른 두 방법에도 $\rho$를 곱해 단위를 맞췄다.
+
+```python
+import math
+
+
+def log_prob_weight(method, ratio, high=0.28, tau=1.0):
+    if method == "grpo":
+        return ratio if ratio <= 1 + high else 0.0
+    if method == "cispo":
+        return min(ratio, 1 + high)
+    gate = 1 / (1 + math.exp(-tau * (ratio - 1)))
+    return 4 * gate * (1 - gate) * ratio
+
+
+for name in ("grpo", "cispo", "sapo"):
+    print(name, [round(log_prob_weight(name, r), 2) for r in (1.0, 1.5, 3.0)])
+# grpo [1.0, 0.0, 0.0]
+# cispo [1.0, 1.28, 1.28]
+# sapo [1.0, 1.41, 1.26]
+```
+
+세 방법을 같은 $\varepsilon$ 값으로 비교하면 불공정할 수 있다. TRL 문서는 `loss_type="cispo"`에서 `epsilon_high`의 기본값으로 [ScaleRL](https://arxiv.org/abs/2510.13786)이 권장한 5.0을 쓴다. DAPO의 0.28과 자릿수가 다르다.
+
+## critic을 다시 쓰는 VAPO
+
+critic을 없애는 것만이 GRPO 이후의 방향은 아니다. [VAPO](https://arxiv.org/abs/2504.05118)는 가치 모델을 먼저 예열하고, critic에는 $\lambda=1$, 정책에는 별도의 $\lambda$를 쓴다. 정책의 $\lambda$는 응답 길이에 맞춰 정한다.
+
+$$
+\lambda_{\text{policy}}=1-\frac{1}{\alpha\,|y|}
+$$
+
+> **직관.** $\lambda=0.95$를 고정하면 100토큰 앞의 결정에 최종 보상이 전달되는 가중치는 $0.95^{100}\approx0.006$이다. 긴 응답일수록 $\lambda$를 1에 가깝게 두면 최종 보상이 앞쪽 토큰까지 도달한다. $\alpha$는 편향과 분산의 균형을 정하는 역할을 한다.
+
+논문은 같은 조건에서 DAPO보다 높은 AIME 2024 점수를 보고했다. 대신 가치 모델의 메모리와 학습 비용이 추가된다. 접두부마다 다른 가치를 추정할 이득이 그 비용보다 큰지 확인해야 한다.
+
+롤아웃 엔진과 학습 엔진의 확률이 다르면 이 장의 모든 비율이 의도와 다르게 계산된다. 그 원인과 보정은 [학습·추론 불일치](../../10-infrastructure/04-training-inference-mismatch/)에서 다룬다.
+
 ## 현재 TRL 구현과 논문을 대응하기
 
-2026년 10월 23일 확인한 [TRL GRPO 문서](https://huggingface.co/docs/trl/grpo_trainer)에서는 기본 손실이 `dapo`, 기본 `beta`가 0이다. `GRPOTrainer`라는 이름만으로 원 GRPO의 길이 집계와 KL 항을 가정하면 안 된다.
+2026년 12월 31일 확인한 [TRL v1.21.0의 GRPO 문서](https://huggingface.co/docs/trl/grpo_trainer)에서는 기본 손실이 `dapo`, 기본 `beta`가 0이다. `GRPOTrainer`라는 이름만으로 원 GRPO의 길이 집계와 KL 항을 가정하면 안 된다.
 
-`loss_type="dr_grpo"`는 손실 분모를 바꾼다. 논문의 표준편차 제거까지 대응하려면 `scale_rewards="none"`도 별도로 지정한다. 다음은 전체 훈련 스크립트가 아니라 구성 예제다. 설치 버전의 `GRPOConfig` 지원 항목을 먼저 확인한다.
+`loss_type`에는 `"cispo"`와 `"sapo"`도 지정할 수 있다. `loss_type="dr_grpo"`는 손실 분모를 바꾼다. 논문의 표준편차 제거까지 대응하려면 `scale_rewards="none"`도 별도로 지정한다. 다음은 전체 훈련 스크립트가 아니라 구성 예제다. 설치 버전의 `GRPOConfig` 지원 항목을 먼저 확인한다.
 
 ```python
 from trl import GRPOConfig

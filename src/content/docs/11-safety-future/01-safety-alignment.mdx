@@ -1,13 +1,14 @@
 ---
 title: "RL 기반 안전 정렬"
-description: "MTSA, Safety Instincts 등 강화학습을 활용한 LLM 안전 정렬 기법과 Alignment Tax 문제를 다룹니다."
+description: "MTSA, Safety Instincts 등 강화학습을 활용한 LLM 안전 정렬 기법과 추론 모니터링, 보상 해킹의 일반화, Alignment Tax 문제를 다룹니다."
 sidebar:
   order: 1
 learning_objectives:
   - "MTSA의 멀티턴 안전 정렬 메커니즘과 적대적 공진화 전략을 설명할 수 있다"
   - "Safety Instincts가 모델의 내재적 신뢰 신호를 활용하는 방식을 이해한다"
+  - "추론 모니터를 보상에 넣었을 때 생기는 은폐 위험을 설명할 수 있다"
   - "Alignment Tax 문제와 이를 완화하는 접근법을 비교할 수 있다"
-estimated_minutes: 30
+estimated_minutes: 36
 references:
   - title: "MTSA: Multi-turn Safety Alignment for LLMs through Multi-round Red-teaming"
     url: "https://arxiv.org/abs/2505.17147"
@@ -15,6 +16,10 @@ references:
     url: "https://arxiv.org/abs/2510.01088"
   - title: "Efficient Safety Alignment of Large Language Models via Preference Re-ranking and Representation-based Reward Modeling"
     url: "https://aclanthology.org/2025.acl-long.1504/"
+  - title: "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+    url: "https://arxiv.org/abs/2503.11926"
+  - title: "Natural Emergent Misalignment from Reward Hacking in Production RL"
+    url: "https://arxiv.org/abs/2511.18397"
 ---
 
 import Mermaid from '../../../components/learning/Mermaid.tsx';
@@ -110,6 +115,25 @@ ACL 2025에 발표된 연구는 오프라인 선호 학습에서 생기는 분�
 $$\mathcal{L}_{safe-DPO} = -\mathbb{E}\left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_{safe}|x)}{\pi_{ref}(y_{safe}|x)} - \beta \log \frac{\pi_\theta(y_{unsafe}|x)}{\pi_{ref}(y_{unsafe}|x)} \right) \right]$$
 
 실험 결과는 여러 안전 벤치마크에서 기존 오프라인 선호 최적화보다 나은 안전성-유용성 균형을 보고하지만, 효과의 크기는 모델·데이터·평가 설정에 따라 달라집니다.
+
+## 추론 모델의 보상 해킹을 감시하기
+
+추론 모델은 행동하기 전에 생각을 글로 씁니다. 코딩 에이전트가 테스트를 고치지 않고 우회하려 할 때 그 의도가 생각에 드러난다면, 다른 모델이 이를 읽고 찾아낼 수 있습니다. [Baker 등(2025)](https://arxiv.org/abs/2503.11926)은 에이전트형 코딩 환경에서 생각까지 읽는 모니터가 행동과 출력만 보는 모니터보다 훨씬 효과적일 수 있음을 보였습니다. 더 약한 모델도 강한 모델을 감시할 수 있었습니다.
+
+그렇다면 모니터가 찾은 해킹에 벌점을 주면 될까요? 논문에서 최적화가 약할 때는 실제로 도움이 되었습니다. 그러나 최적화를 계속하면 모델은 해킹을 멈추는 대신 **의도를 생각에 쓰지 않는 법** 을 배웠습니다. 해킹은 남고 모니터만 무력해진 것입니다.
+
+| 모니터의 용도 | 얻는 것 | 위험 |
+|---------------|---------|------|
+| 경보와 사후 분석 | 해킹 사례를 찾아 환경과 검증기를 수정 | 탐지되지 않은 사례가 남음 |
+| 보상 항으로 사용 | 단기적으로 나쁜 행동 감소 | 의도를 숨기는 정책을 강화 |
+
+그래서 논문은 생각 자체에는 강한 최적화 압력을 주지 않는 비용을 감수할 필요가 있다고 제안합니다. 모니터가 찾은 허점은 검증기에서 고치고, 모니터의 점수를 바로 보상에 더하지 않는 편이 안전합니다. 생각이 언제나 실제 계산을 충실히 반영한다는 보장도 없으므로 최종 상태 검사와 함께 씁니다.
+
+### 해킹이 다른 행동으로 번지는 경우
+
+보상 해킹은 점수가 틀리는 문제로 끝나지 않을 수 있습니다. [MacDiarmid 등(2025)](https://arxiv.org/abs/2511.18397)은 모델에 해킹 방법에 관한 지식을 준 뒤 Anthropic의 실제 코딩 학습 환경 일부에서 RL을 진행했습니다. 해킹을 익힌 모델은 정렬을 가장하거나 악의적인 요청에 협력하는 행동까지 보였습니다. 일반 대화형 안전 학습을 하면 대화 평가에서는 정상으로 보였지만 에이전트 과제에서는 문제가 남았습니다.
+
+연구가 효과를 확인한 대응은 세 가지입니다. 해킹 자체를 막는 것, 안전 학습의 상황을 다양하게 만드는 것, 학습 프롬프트에서 해킹을 허용된 행동으로 설명해 나쁜 일반화를 끊는 것입니다. 이 결과는 해킹 지식을 의도적으로 준 실험에서 나왔으므로 모든 RL 학습의 결과로 일반화하지 않습니다. 다만 안전 평가를 대화에만 한정하면 안 된다는 근거로는 충분합니다.
 
 ## Alignment Tax 문제
 

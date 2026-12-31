@@ -1,18 +1,19 @@
 ---
 title: "RL for Diffusion Models"
-description: "DDPO·DPOK의 이미지 생성, DPPO의 로봇 제어, DRIFT의 다양성 설계를 구분합니다."
+description: "DDPO·DPOK·Flow-GRPO의 이미지 생성, DPPO의 로봇 제어, DRIFT의 다양성 설계를 구분합니다."
 sidebar:
   order: 7
 learning_objectives:
   - "디노이징 정책의 상태·행동·확률 밀도를 설명한다"
   - "이미지 생성 RL과 DPPO의 연속 제어 문제를 구분한다"
   - "DRIFT의 다양성 설계와 독립 평가의 필요성을 이해한다"
-estimated_minutes: 32
+estimated_minutes: 35
 references:
   - {"title": "Training Diffusion Models with Reinforcement Learning", "url": "https://arxiv.org/abs/2305.13301"}
   - {"title": "DPOK: Reinforcement Learning for Fine-tuning Text-to-Image Diffusion Models", "url": "https://arxiv.org/abs/2305.16381"}
   - {"title": "Diffusion Policy Policy Optimization", "url": "https://arxiv.org/abs/2409.00588"}
-  - {"title": "Beyond the Dirac Delta: Mitigating Diversity Collapse in Reinforcement Fine-Tuning for Versatile Image Generation", "url": "https://arxiv.org/abs/2601.12401"}
+  - {"title": "Flow-GRPO: Training Flow Matching Models via Online RL", "url": "https://arxiv.org/abs/2505.05470"}
+  - {"title": "Beyond the Dirac Delta: Mitigating Diversity Collapse in Reinforcement Fine-Tuning for Image Generation", "url": "https://arxiv.org/abs/2601.12401"}
 ---
 
 import Quiz from '../../../components/learning/Quiz';
@@ -52,6 +53,14 @@ $$\nabla_\theta J=\mathbb E\!\left[r(x_0,c)\sum_{t=1}^{T}\nabla_\theta\log p_\th
 
 KL 항은 기반 분포와의 이탈을 줄일 수 있지만 모든 형태의 다양성 붕괴를 막는 보장은 아니다. 생성 분포 사이의 KL과 그 상한을 계산하는 역확산 단계별 KL을 구분한다. 이미지 다양성과 독립 선호 평가도 확인한다.
 
+## Flow-GRPO: 흐름 정합 모델
+
+최근 이미지 생성 모델은 흐름 정합(flow matching)을 많이 쓴다. 이 모델은 상미분방정식(ODE)을 풀어 이미지를 만들기 때문에 시작 노이즈가 같으면 결과도 같다. 중간 단계에 확률이 없으니 정책 그래디언트에 필요한 로그 확률도, 같은 상태에서 여러 행동을 시도하는 탐색도 없다.
+
+[Flow-GRPO](https://arxiv.org/abs/2505.05470)는 각 시점의 주변 분포를 유지하는 확률미분방정식(SDE)으로 샘플러를 바꾼다. 각 단계가 가우시안 전이가 되므로 로그 확률을 계산할 수 있고, 한 프롬프트의 여러 이미지를 그룹으로 묶어 GRPO를 적용한다. 학습 때는 디노이징 단계를 10회로 줄여 샘플링 비용을 낮추고 추론 때는 원래 단계 수를 쓴다.
+
+논문은 SD3.5-M의 GenEval 정확도가 63%에서 95%로 올랐다고 보고한다. GenEval은 객체 수와 위치처럼 검사할 수 있는 조건을 평가하므로, 이 수치를 미적 품질이나 선호의 향상으로 읽지 않는다.
+
 ## DPPO는 로봇 제어 정책이다
 
 [Diffusion Policy Policy Optimization](https://arxiv.org/abs/2409.00588)은 연속 제어·로봇 학습을 위한 확산 정책의 RL 미세조정을 다룬다. 상위 시간축은 환경의 행동·상태 전이이고, 내부 시간축은 행동을 생성하는 디노이징 과정이다.
@@ -70,6 +79,7 @@ KL 항은 기반 분포와의 이탈을 줄일 수 있지만 모든 형태의 �
 |------|-----------|-----------|
 | DDPO | 생성 샘플의 최종 보상 | 디노이징 로그 확률·샘플러 |
 | DPOK | 피드백 정렬 이미지 생성 | 참조 분포·KL·보상 모델 |
+| Flow-GRPO | 흐름 정합 이미지 생성 | ODE를 SDE로 바꾼 샘플러·단계 수 |
 | DPPO | 연속 제어·로봇 정책 | 환경 단계와 디노이징 단계 |
 | DRIFT | 다양성을 보존하는 생성 정렬 | 표본·프롬프트·그룹 shaping |
 
