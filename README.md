@@ -11,8 +11,8 @@ LLM 분야에서 쓰이는 강화학습 기법을 기초부터 RLHF, DPO, GRPO, 
 ## 구성
 
 - 11개 섹션
-- 63개 학습 챕터 + 홈 문서 1개
-- 각 섹션 마지막 장에 복습 퀴즈 수록 (총 148문항)
+- 64개 학습 챕터 + 홈 문서 1개
+- 각 섹션 마지막 장에 복습 퀴즈 수록 (총 154문항)
 - 문서 품질 점검 스크립트 포함
 - Astro 7 + Starlight + React 기반
 - 수식 렌더링을 위한 KaTeX 설정 포함
@@ -21,13 +21,13 @@ LLM 분야에서 쓰이는 강화학습 기법을 기초부터 RLHF, DPO, GRPO, 
 
 1. 강화학습 기초: MDP, 정책, 가치 함수, 정책 그래디언트, PPO, 보상 설계
 2. LLM 후학습과 RL의 역할: SFT·선호 최적화·온라인 RL, 토큰 수준 MDP, KL 제약과 재현성
-3. RLHF와 AI 피드백: 보상 모델, PPO 기반 RLHF, Constitutional AI, RLAIF와 한계
+3. RLHF와 AI 피드백: 보상 모델, PPO 기반 RLHF, critic 없는 RLOO, Constitutional AI, RLAIF와 한계
 4. 직접 선호 최적화: DPO 수학, IPO·KTO·ORPO·SimPO, 강건·순위·온라인 선호 최적화
 5. 추론 모델과 정책 최적화: GRPO, DAPO, Dr. GRPO, REINFORCE++, GSPO, CISPO·SAPO, PRM·ORM, 탐색, 온폴리시 증류
-6. RLVR: 검증기 설계, 수학·코드 RLVR, DeepSeek-R1, 규칙·루브릭 보상, 보상 모델 평가, 스케일링과 커리큘럼
-7. 소프트웨어 공학과 코드 RL: 실행 환경, 테스트·검증기, 과정 보상, SWE-bench 기반 평가
+6. RLVR: 검증기 설계, 수학·코드 RLVR, DeepSeek-R1, 규칙·루브릭 보상, 보상 모델 평가, 스케일링, 커리큘럼과 자기 대국
+7. 소프트웨어 공학과 코드 RL: 실행 환경, 테스트·검증기, 과정 보상, SWE-bench 기반 평가와 저장소 수준 학습 환경
 8. 멀티모달 모델과 RL: VLM RLHF·RLVR, 시각 추론, 컴퓨터 사용, 확산 모델 RL
-9. 에이전트 RL: 환경 설계, 웹·도구·멀티턴 상호작용, 비동기 학습과 멀티에이전트
+9. 에이전트 RL: 환경 설계, 웹·도구·멀티턴 상호작용, 단계별 신용 할당, 비동기 학습과 멀티에이전트
 10. RL 학습 인프라와 운영: TRL, OpenRLHF, verl, 분산·비동기 롤아웃, 학습·추론 불일치 보정, 실험 재현성
 11. 안전성·평가·열린 문제: 안전 정렬, 명세 게임, scalable oversight, 레드팀과 평가
 

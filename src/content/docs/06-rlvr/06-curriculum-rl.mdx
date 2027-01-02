@@ -1,13 +1,13 @@
 ---
 title: "커리큘럼 강화학습"
-description: "Easy-to-Hard 전략, MAB 기반 자동 난이도 조절, VL-Cogito의 점진적 커리큘럼 등 커리큘럼 RL의 원리와 구현을 학습합니다."
+description: "Easy-to-Hard 전략, MAB 기반 자동 난이도 조절, VL-Cogito의 점진적 커리큘럼, 모델이 과제를 만드는 자기 대국 등 커리큘럼 RL의 원리와 구현을 학습합니다."
 sidebar:
   order: 6
 learning_objectives:
   - "Easy-to-Hard 커리큘럼이 RL 학습 효율을 높이는 이유를 이해한다"
   - "MAB(Multi-Armed Bandit) 기반 자동 난이도 조절의 원리를 설명할 수 있다"
   - "고정 커리큘럼과 적응적 커리큘럼의 장단점을 비교할 수 있다"
-estimated_minutes: 25
+estimated_minutes: 29
 references:
   - title: "Self-Evolving Curriculum for LLM Reasoning"
     authors: "Chen, X., et al."
@@ -21,6 +21,14 @@ references:
     authors: "Qi, Z., et al."
     year: 2024
     url: "https://arxiv.org/abs/2411.02337"
+  - title: "Absolute Zero: Reinforced Self-play Reasoning with Zero Data"
+    authors: "Zhao, A., Wu, Y., Yue, Y., Wu, T., et al."
+    year: 2025
+    url: "https://arxiv.org/abs/2505.03335"
+  - title: "SPIRAL: Self-Play on Zero-Sum Games Incentivizes Reasoning via Multi-Agent Multi-Turn Reinforcement Learning"
+    authors: "Liu, B., Guertler, L., et al."
+    year: 2025
+    url: "https://arxiv.org/abs/2506.24119"
 ---
 
 ## 커리큘럼 학습의 동기
@@ -58,6 +66,24 @@ SEC 논문은 비정상 Multi-Armed Bandit으로 문제 범주를 선택하고, 
 **WebRL** (Qi et al., 2024)은 웹 에이전트 훈련에 자기 진화 커리큘럼을 적용했다. 웹 태스크는 난이도가 매우 다양하고(간단한 버튼 클릭부터 복잡한 다단계 탐색까지), 자동 검증(태스크 완료 여부)이 가능하다.
 
 WebRL의 커리큘럼은 **온라인** 으로 동작한다. 한 단계에서 에이전트가 실패한 과제를 바탕으로 다음 단계에 쓸 새 과제를 생성한다. 그런 다음 비평 모델(critic)이 새 과제의 초기 상태에 매긴 점수가 0.05와 0.75 사이인 과제만 남긴다. 이 범위는 현재 정책에 너무 어렵거나 너무 쉬운 과제를 걸러 낸다.
+
+## Absolute Zero: 과제를 스스로 만드는 자기 대국
+
+앞의 방법은 사람이 모은 문제나 과제에서 출발한다. [Absolute Zero](https://arxiv.org/abs/2505.03335)는 한 모델이 **출제자** 와 **풀이자** 를 모두 맡는다. 출제자는 과제 유형에 따라 파이썬 프로그램이나 입력을 제안하고, 코드 실행기가 이를 실행해 정답을 확정한다. 풀이자는 프로그램·입력·출력 중 가려진 하나를 추론한다.
+
+출제자의 보상은 풀이자가 $G$번 시도한 평균 성공률 $\bar r_{\text{solve}}$로 정한다.
+
+$$
+r_{\text{propose}}=\begin{cases}0 & \bar r_{\text{solve}}=0\\ 1-\bar r_{\text{solve}} & \text{그 밖의 경우}\end{cases}
+$$
+
+> **직관.** 아무도 못 푸는 문제와 모두 푸는 문제는 0점이다. 풀 수는 있지만 드물게 성공하는 문제가 가장 높은 점수를 받는다.
+
+8번 시도해 0번, 1번, 4번, 8번 성공한 네 문제의 출제 보상은 각각 0, 0.875, 0.5, 0이다. 성공이 1번인 문제는 우연히 맞힌 것일 수도 있으므로 시도 횟수가 적으면 보상의 오차가 크다.
+
+외부 문제 데이터는 쓰지 않지만 사전학습된 모델과 코드 실행기, 과제 형식은 사람이 준비한 것이다. 저자들은 Llama-3.1-8B 실험에서 안전상 우려되는 사고 과정이 나타났다고 보고하며 감독이 계속 필요하다고 밝혔다.
+
+[SPIRAL](https://arxiv.org/abs/2506.24119)은 출제 대신 틱택토, 쿤 포커, 간단한 협상 같은 제로섬 게임에서 자신의 계속 갱신되는 버전과 겨룬다. 상대가 함께 강해지므로 난이도가 자동으로 올라간다.
 
 ## VL-Cogito: 시각-언어 모델용 점진적 커리큘럼
 

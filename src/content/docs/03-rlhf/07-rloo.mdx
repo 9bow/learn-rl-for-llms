@@ -1,0 +1,163 @@
+---
+title: "Critic 없는 RLHF: REINFORCE와 RLOO"
+description: "응답 전체를 하나의 행동으로 보는 REINFORCE, 나머지 표본의 평균을 기준선으로 쓰는 RLOO, GRPO와의 관계를 학습합니다."
+sidebar:
+  order: 7
+learning_objectives:
+  - "RLHF에서 critic을 없앨 수 있다고 본 근거와 그 실험 조건을 설명할 수 있다"
+  - "RLOO의 leave-one-out 기준선과 어드밴티지를 직접 계산할 수 있다"
+  - "RLOO와 GRPO가 같은 점과 다른 점을 수식으로 구분할 수 있다"
+estimated_minutes: 28
+references:
+  - title: "Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs"
+    authors: "Ahmadian, A., Cremer, C., et al."
+    year: 2024
+    url: "https://arxiv.org/abs/2402.14740"
+  - title: "ReMax: A Simple, Effective, and Efficient Reinforcement Learning Method for Aligning Large Language Models"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.10505"
+  - title: "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.03300"
+  - title: "TRL RLOO Trainer"
+    url: "https://huggingface.co/docs/trl/rloo_trainer"
+---
+
+import Quiz from '../../../components/learning/Quiz';
+
+## PPO의 부품이 모두 필요한가
+
+[PPO 기반 RLHF](../03-ppo-finetuning/)는 정책, 참조 모델, 보상 모델, critic을 함께 올립니다. [Ahmadian 등(2024)](https://arxiv.org/abs/2402.14740)은 이 구성이 로봇 제어나 게임처럼 환경이 확률적이고 정책을 처음부터 배우는 문제에서 왔다는 점에 주목했습니다. RLHF는 조건이 다릅니다.
+
+- **시작점이 강합니다.** 정책은 이미 사전학습과 SFT를 거쳤으므로 확률이 소수의 토큰에 모여 있습니다.
+- **전이가 결정적입니다.** 토큰을 고르면 다음 상태는 그 토큰을 붙인 문맥으로 정해집니다.
+- **보상이 마지막에 한 번 나옵니다.** 보상 모델은 완성된 응답에 점수를 줍니다.
+
+논문은 이 조건에서 PPO의 부품을 하나씩 빼 보았습니다. GAE의 $\lambda$를 1에 가깝게 둘수록, 즉 편향을 줄이고 분산을 허용할수록 보상이 높았습니다. 손실이 실제로 클리핑된 비율은 배치당 평균 5% 미만이었고, 클리핑을 꺼도 학습이 나빠지지 않았습니다. 이 결과는 Pythia-6.9B와 Llama-7B로 요약과 대화 데이터를 학습한 실험에서 나왔습니다. 같은 배치를 여러 번 재사용하거나 비동기로 학습하면 정책 차이가 커지므로 클리핑이 불필요하다고 일반화할 수 없습니다.
+
+## 응답 전체를 하나의 행동으로 보기
+
+보상이 응답 단위로만 나온다면 토큰마다 가치를 추정하는 대신 응답 $y$ 전체를 한 번의 행동으로 볼 수 있습니다. 그러면 [REINFORCE](../../01-rl-fundamentals/03-policy-gradient/)를 그대로 씁니다.
+
+$$
+\nabla_\theta J=\mathbb{E}_{x\sim\mathcal D,\;y\sim\pi_\theta(\cdot\mid x)}\left[(R(x,y)-b)\,\nabla_\theta\log\pi_\theta(y\mid x)\right]
+$$
+
+$$
+R(x,y)=r_\phi(x,y)-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{ref}(y\mid x)}
+$$
+
+> **직관.** 기준선 $b$보다 좋은 응답은 모든 토큰의 확률을 함께 올리고, 나쁜 응답은 함께 내린다. $R$은 학습 신호로 쓰는 상수이므로 KL 항으로는 그래디언트를 흘리지 않는다.
+
+기준선은 해당 응답과 독립이기만 하면 그래디언트를 편향시키지 않습니다. 남은 문제는 critic 없이 좋은 기준선을 구하는 방법입니다.
+
+| 기준선 | 계산 방법 | 비용과 한계 |
+|--------|-----------|-------------|
+| 이동 평균 | 지금까지 받은 보상의 평균 | 추가 생성이 없지만 프롬프트의 난이도를 구분하지 못함 |
+| ReMax | 같은 프롬프트에 탐욕적으로 생성한 응답의 보상 | 프롬프트마다 학습에 쓰지 않는 응답을 하나 더 생성 |
+| RLOO | 같은 프롬프트에서 뽑은 나머지 응답의 평균 보상 | 프롬프트마다 응답이 둘 이상 필요하지만 모두 학습에 사용 |
+| Critic | 학습한 가치 함수의 예측 | 모델을 하나 더 학습하고 예측 오차의 영향을 받음 |
+
+[ReMax](https://arxiv.org/abs/2310.10505)도 critic을 없앤 방법입니다. 표본을 하나만 뽑아도 프롬프트별 기준선을 얻는다는 점이 RLOO와 다릅니다.
+
+## RLOO의 leave-one-out 기준선
+
+RLOO(REINFORCE Leave-One-Out)는 프롬프트 하나에서 응답 $k$개를 독립적으로 뽑습니다. $i$번째 응답의 기준선은 자신을 뺀 나머지 $k-1$개의 평균입니다.
+
+$$
+\hat A_i=R_i-\frac{1}{k-1}\sum_{j\ne i}R_j
+$$
+
+> **직관.** 나머지 응답의 평균은 이 프롬프트에서 현재 정책이 보통 받는 점수를 추정한다. 자신의 점수를 빼고 평균을 내므로 기준선이 $y_i$와 독립이고, 그래서 추정량이 편향되지 않는다.
+
+보상이 `[0.9, 0.5, 0.4, 0.2]`인 응답 네 개로 계산해 봅니다.
+
+| 응답 | 보상 | 나머지의 평균 | RLOO 어드밴티지 | 그룹 평균을 뺀 값 |
+|------|------|----------------|------------------|--------------------|
+| 1 | 0.9 | 0.367 | 0.533 | 0.4 |
+| 2 | 0.5 | 0.500 | 0.000 | 0.0 |
+| 3 | 0.4 | 0.533 | -0.133 | -0.1 |
+| 4 | 0.2 | 0.600 | -0.400 | -0.3 |
+
+마지막 두 열의 비율은 항상 $k/(k-1)$, 여기서는 4/3입니다. 자신을 포함한 평균 $\bar R$을 빼도 방향은 같고 크기만 일정하게 줄어듭니다.
+
+$$
+R_i-\frac{1}{k-1}\sum_{j\ne i}R_j=\frac{k}{k-1}\left(R_i-\bar R\right)
+$$
+
+> **직관.** $k$를 고정하면 둘의 차이는 학습률로 흡수할 수 있는 상수다. RLOO와 GRPO의 실질적인 차이는 평균에 자신을 넣는지가 아니라 그다음 단계에 있다.
+
+다음 함수로 표의 값과 위 항등식을 확인할 수 있습니다.
+
+```python
+def rloo_advantages(rewards):
+    k = len(rewards)
+    total = sum(rewards)
+    return [r - (total - r) / (k - 1) for r in rewards]
+
+
+rewards = [0.9, 0.5, 0.4, 0.2]
+mean = sum(rewards) / len(rewards)
+loo = rloo_advantages(rewards)
+print([round(a, 3) for a in loo])
+# [0.533, 0.0, -0.133, -0.4]
+print(all(abs(a - 4 / 3 * (r - mean)) < 1e-9 for a, r in zip(loo, rewards)))
+# True
+```
+
+## GRPO와 무엇이 다른가
+
+[GRPO](../../05-reasoning-rl/02-grpo/)도 critic 없이 같은 프롬프트의 응답끼리 비교합니다. 그러나 두 논문의 선택은 다음과 같이 다릅니다.
+
+| 항목 | RLOO 원 논문 | GRPO 원 논문 |
+|------|--------------|--------------|
+| 기준선 | 자신을 뺀 평균 | 자신을 포함한 평균 |
+| 표준편차로 나누기 | 하지 않음 | 함 |
+| 행동의 단위 | 응답 전체 | 토큰별 확률비와 클리핑 |
+| 길이로 나누기 | 응답 로그 확률을 합산 | 응답마다 토큰 평균 |
+| 참조 정책 KL | 보상에서 빼며 미분하지 않음 | 손실에 더하고 미분함 |
+
+[Dr. GRPO](../../05-reasoning-rl/03-dapo-drgrpo/)는 GRPO에서 표준편차와 응답 길이로 나누는 단계를 제거합니다. 그래서 어드밴티지는 상수배를 제외하면 RLOO와 같습니다. 결과를 비교할 때는 알고리즘 이름보다 위 다섯 항목을 적어 두는 편이 정확합니다.
+
+## 논문이 보고한 결과와 한계
+
+논문의 GPT-4 모의 승률에서 $k=4$인 RLOO는 PPO보다 TL;DR 요약에서 10.3, Anthropic-HH 대화에서 Pythia 14.5, Llama 32.1 높았습니다. 단위는 승률의 퍼센트포인트입니다. 표본 중 가장 좋은 응답만 골라 SFT하는 RAFT와 비교하면, RLOO는 뽑은 응답을 모두 학습에 쓰므로 같은 생성 예산에서 더 높은 승률을 얻었습니다.
+
+저자들은 한계도 밝혔습니다. 평가는 사람이 아니라 LLM이 매긴 모의 승률입니다. 보상 모델의 과최적화는 연구하지 않았습니다. 따라서 critic을 없애면 [보상 해킹](../04-rlhf-limitations/)이 줄어든다는 근거로 쓸 수 없습니다. 또한 중간 단계에도 보상이 나오는 [멀티턴 에이전트](../../09-agent-rl/04-multi-turn-rl/)는 응답 하나를 행동 하나로 보는 가정에서 벗어납니다.
+
+## TRL로 실행할 때의 구성
+
+2027년 1월 3일에 확인한 [TRL v1.21.0 문서](https://huggingface.co/docs/trl/rloo_trainer)의 기본 예제는 다음과 같습니다. 정답 판정 함수에는 `pip install trl[math_verify]`가 필요합니다. 이 강의에서는 GPU 학습을 실행해 검증하지 않았습니다.
+
+```python
+from datasets import load_dataset
+from trl import RLOOConfig, RLOOTrainer
+from trl.rewards import accuracy_reward
+
+dataset = load_dataset("trl-lib/DeepMath-103K", split="train")
+trainer = RLOOTrainer(
+    model="Qwen/Qwen2-0.5B-Instruct",
+    args=RLOOConfig(output_dir="rloo-demo", num_generations=4),
+    reward_funcs=accuracy_reward,
+    train_dataset=dataset,
+)
+trainer.train()
+```
+
+| 설정 | 기본값 | 의미 |
+|------|--------|------|
+| `num_generations` | 2 | 프롬프트당 응답 수 $k$ |
+| `beta` | 0.05 | 보상에서 빼는 KL 페널티의 계수 |
+| `normalize_advantages` | `False` | 생성 배치 전체에서 어드밴티지를 정규화할지 여부 |
+| `epsilon` | 0.2 | 응답 단위 확률비의 클리핑 폭 |
+| `num_iterations` | 1 | 같은 배치를 재사용하는 횟수 |
+
+TRL은 배치를 여러 번 재사용할 때를 위해 원 논문에 없는 확률비 클리핑을 넣었습니다. 기본값처럼 한 번만 쓰면 확률비가 1이어서 일반 REINFORCE와 같습니다. `GRPOTrainer`의 `beta` 기본값은 0.0이므로, 두 트레이너를 기본값 그대로 비교하면 기준선뿐 아니라 KL 페널티도 함께 달라집니다.
+
+## 확인 과제
+
+1. 보상이 `[1, 0, 0, 0]`일 때 RLOO 어드밴티지를 구하세요. 정답 응답은 1, 나머지는 각각 약 -0.333입니다.
+2. 보상이 `[1, 1, 1, 1]`이면 어떤 응답도 학습 신호를 만들지 못합니다. KL 페널티가 있으면 왜 달라지는지 설명하세요.
+3. 생성 토큰 예산을 고정하고 $k=2$에 프롬프트 400개, $k=4$에 프롬프트 200개를 배정했을 때 각각 무엇을 얻고 잃는지 비교하세요.
+
+<Quiz client:visible section="03-rlhf" />

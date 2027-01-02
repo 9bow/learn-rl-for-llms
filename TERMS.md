@@ -36,3 +36,6 @@
 | Training-Inference Mismatch (TIM) | 학습·추론 불일치 | 롤아웃 엔진과 학습 엔진이 같은 토큰에 서로 다른 확률을 주는 현상. | [Score Centering](https://arxiv.org/abs/2609.20807) |
 | Score Centering | 스코어 센터링 | 토큰 스코어에서 롤아웃 분포 아래의 기대 스코어를 빼 드리프트를 없애는 보정. | [Score Centering](https://arxiv.org/abs/2609.20807) |
 | Agent Score Difference (ASD) | 에이전트 점수 차이 | 감독 프로토콜이 진실한 주장에 기만보다 주는 상대 이득을 평가하는 지표. | [감독 벤치마크](https://arxiv.org/abs/2504.03731) |
+| REINFORCE Leave-One-Out (RLOO) | 하나 제외 REINFORCE | 같은 프롬프트에서 뽑은 나머지 응답의 평균 보상을 기준선으로 쓰는 critic 없는 정책 그래디언트. | [RLOO](https://arxiv.org/abs/2402.14740) |
+| Implicit Process Reward | 암묵적 과정 보상 | 결과 레이블로 학습한 모델의 로그 확률비를 토큰별로 나누어 얻는 보상. | [PRIME](https://arxiv.org/abs/2502.01456) |
+| Spurious Reward | 허위 보상 | 정답과 상관이 없거나 거의 없는 보상. 학습 절차만의 효과를 확인하는 대조군으로 쓴다. | [Spurious Rewards](https://arxiv.org/abs/2506.10947) |
